@@ -8,6 +8,9 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Date;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Objects;
 import java.util.List;
 import java.util.UUID;
 
@@ -181,7 +184,9 @@ public class PositionWorkloadImportServiceImpl implements IPositionWorkloadImpor
         importRowMapper.insertBizImportRow(row);
 
         views.add(new ImportRowView(physicalRow, dto.getUserCode(), dto.getUserName(),
-                status, row.getErrorCode(), row.getErrorMessage()));
+                status, row.getErrorCode(), row.getErrorMessage(),
+                new ImportRowView.Position(dto.getSemester(), dto.getPositionWorkload() == null
+                        ? null : dto.getPositionWorkload().toPlainString())));
     }
 
     // ==================== 确认 ====================
@@ -189,8 +194,10 @@ public class PositionWorkloadImportServiceImpl implements IPositionWorkloadImpor
     @Override
     public ImportResult confirm(ImportConfirmRequest request)
     {
-        // 1) 校验可确认：待确认(1) + 令牌匹配 + 0 阻断
-        importPreviewStore.assertConfirmable(request);
+        if (request == null || request.batchId() == null || request.batchId() <= 0)
+        {
+            throw new ServiceException("请先预检并选择有效批次", 400);
+        }
 
         // updateSupport（更新既有目标）尚未实现：processSingleRow 只 INSERT，
         // 放行会静默造重复。显式拒绝，重复行统一走 SKIPPED。
@@ -204,11 +211,28 @@ public class PositionWorkloadImportServiceImpl implements IPositionWorkloadImpor
         {
             throw new ServiceException("导入批次不存在：" + request.batchId());
         }
+        if (!IMPORT_TYPE.equals(batch.getImportType()))
+        {
+            throw new ServiceException("该批次不是岗位减免预检批次", 409);
+        }
+        if (batch.getOperatorId() == null || !Objects.equals(batch.getOperatorId(), SecurityUtils.getUserId()))
+        {
+            throw new ServiceException("只能确认本人预检的批次", 403);
+        }
+        if (batch.getCreateTime() == null ||
+                !batch.getCreateTime().toInstant().plus(Duration.ofMinutes(30)).isAfter(Instant.now()))
+        {
+            throw new ServiceException("该预检已过期，请重新上传预检", 409);
+        }
+        if (batch.getTotalCount() == null || batch.getTotalCount() <= 0)
+        {
+            throw new ServiceException("批次无数据行，不能确认导入", 409);
+        }
         String batchNo = batch.getBatchNo();
 
         // 入口原子认领批次(1→2)：并发双击时只有一个请求 markConfirmed 影响 1 行、得以继续；
         // 其余请求影响 0 行抛冲突并退出，绝不进入回放，杜绝重复 INSERT。
-        importPreviewStore.markConfirmed(request.batchId());
+        importPreviewStore.claimPosition(request, batch.getSourceHash());
 
         // 2) 按 row_no 顺序回放 READY 行；每行独立事务经 AOP 代理，失败只记该行
         List<BizImportRow> rows = importRowMapper.selectByBatchIdAndStatus(request.batchId(), "READY");

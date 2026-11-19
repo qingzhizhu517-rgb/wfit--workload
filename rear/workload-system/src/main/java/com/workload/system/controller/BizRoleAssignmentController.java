@@ -110,7 +110,8 @@ public class BizRoleAssignmentController extends BaseController
      * 绝不写 biz_role_assignment；返回可导入/被阻断行数与一次性确认令牌。
      */
     @PreAuthorize("@ss.hasPermi('system:roleAssignment:import')")
-    @Log(title = "岗位减免工作量导入预检", businessType = BusinessType.IMPORT)
+    @Log(title = "岗位减免工作量导入预检", businessType = BusinessType.IMPORT,
+            isSaveResponseData = false)
     @PostMapping("/importPreview")
     public AjaxResult importPreview(@RequestParam("file") MultipartFile file)
     {
@@ -137,7 +138,8 @@ public class BizRoleAssignmentController extends BaseController
      * 写每条前校验汇总冻结状态，审批中/已完结的教师该行失败。
      */
     @PreAuthorize("@ss.hasPermi('system:roleAssignment:import')")
-    @Log(title = "岗位减免工作量导入确认", businessType = BusinessType.IMPORT)
+    @Log(title = "岗位减免工作量导入确认", businessType = BusinessType.IMPORT,
+            isSaveRequestData = false)
     @PostMapping("/importConfirm")
     public AjaxResult importConfirm(@RequestBody ImportConfirmRequest request)
     {

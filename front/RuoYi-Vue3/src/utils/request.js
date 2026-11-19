@@ -99,7 +99,7 @@ service.interceptors.response.use(res => {
     return Promise.reject('无效的会话，或者会话已过期，请重新登录。')
   } else if (code === 500) {
     ElMessage({ message: msg, type: 'error' })
-    return Promise.reject(new Error(msg))
+    return Promise.reject(businessError(code, msg))
   } else if (code === 602) {
     // 602 = 后端 ForcePasswordChangeInterceptor：仍在使用初始密码，必须先改密。
     // 与 401 同样用 isRelogin 去重，避免并发请求弹出多个对话框。

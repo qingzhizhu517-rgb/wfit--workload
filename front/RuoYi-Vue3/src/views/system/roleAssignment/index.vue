@@ -114,11 +114,28 @@
           导出
         </el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['system:roleAssignment:import']"
+          type="primary"
+          plain
+          icon="Upload"
+          @click="positionImportOpen = true"
+        >
+          导入岗位减免
+        </el-button>
+      </el-col>
       <right-toolbar
         v-model:show-search="showSearch"
         @query-table="getList"
       />
     </el-row>
+
+    <workload-import-dialog
+      v-model="positionImportOpen"
+      position
+      @imported="getList"
+    />
 
     <el-table
       v-loading="loading"
@@ -415,12 +432,14 @@
 
 <script setup name="RoleAssignment">
 import { listRoleAssignment, getRoleAssignment, delRoleAssignment, addRoleAssignment, updateRoleAssignment } from '@/api/system/roleAssignment'
+import WorkloadImportDialog from '@/components/WorkloadImportDialog/index.vue'
 import UserSelect from '@/components/UserSelect/index.vue'
 import SemesterSelect from '@/components/SemesterSelect/index.vue'
 import { useUserMap } from '@/utils/userCache'
 import { roleTypeOptions, normalStatusMap, roleTypeMap, formatNumber } from '@/utils/bizDict'
 
 const { proxy } = getCurrentInstance()
+const positionImportOpen = ref(false)
 const { userName, userCode } = useUserMap()
 
 const roleAssignmentList = ref([])

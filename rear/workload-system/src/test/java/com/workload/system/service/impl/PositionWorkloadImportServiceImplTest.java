@@ -17,10 +17,14 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 import com.workload.common.core.domain.entity.SysUser;
 import com.workload.common.exception.ServiceException;
+import com.workload.common.utils.SecurityUtils;
 import com.workload.common.utils.excel.ImportResult;
 import com.workload.system.calc.WorkloadWriteGuard;
 import com.workload.system.domain.BizImportBatch;
@@ -44,6 +48,21 @@ import com.workload.system.service.ImportTokenHasher;
  */
 class PositionWorkloadImportServiceImplTest
 {
+    private MockedStatic<SecurityUtils> security;
+
+    @BeforeEach
+    void login()
+    {
+        security = org.mockito.Mockito.mockStatic(SecurityUtils.class);
+        security.when(SecurityUtils::getUserId).thenReturn(1001L);
+    }
+
+    @AfterEach
+    void logout()
+    {
+        security.close();
+    }
+
     // ==================== 预检：零业务写入 ====================
 
     /**
@@ -77,6 +96,8 @@ class PositionWorkloadImportServiceImplTest
         assertThat(result.readyCount()).isEqualTo(2);
         assertThat(result.blockedCount()).isZero();
         assertThat(result.importType()).isEqualTo("POSITION_WORKLOAD");
+        assertThat(result.rows().get(0).position().semester()).isEqualTo("2025-2026-1");
+        assertThat(result.rows().get(0).position().positionWorkload()).isEqualTo("60");
         verify(assignmentMapper, never()).insertBizRoleAssignment(any());
         verify(rowMapper, times(2)).insertBizImportRow(any(BizImportRow.class));
     }
@@ -125,9 +146,7 @@ class PositionWorkloadImportServiceImplTest
         setField(service, "importPreviewStore", previewStore);
         setField(service, "sysUserService", sysUserService);
 
-        BizImportBatch batch = new BizImportBatch();
-        batch.setId(50L);
-        batch.setBatchNo("IMP-POS");
+        BizImportBatch batch = pendingBatch(50L, "IMP-POS");
         when(batchMapper.selectBizImportBatchById(50L)).thenReturn(batch);
 
         BizImportRow r1 = importRow(1, normalizedJson("T001", "2025-2026-1", "60"));
@@ -148,8 +167,7 @@ class PositionWorkloadImportServiceImplTest
         ImportResult result = service.confirm(new ImportConfirmRequest(50L, "tok", false));
 
         verify(service, times(1)).processSingleRow(any(PositionWorkloadImportDTO.class), eq("IMP-POS"));
-        verify(previewStore).assertConfirmable(any());
-        verify(previewStore).markConfirmed(50L);
+        verify(previewStore).claimPosition(new ImportConfirmRequest(50L, "tok", false), "source");
         assertThat(result.getSkipCount()).isEqualTo(1);
         assertThat(result.getSuccessCount()).isEqualTo(1);
     }
@@ -176,9 +194,7 @@ class PositionWorkloadImportServiceImplTest
         setField(service, "sysUserService", sysUserService);
         setField(service, "workloadWriteGuard", guard);
 
-        BizImportBatch batch = new BizImportBatch();
-        batch.setId(60L);
-        batch.setBatchNo("IMP-FROZEN");
+        BizImportBatch batch = pendingBatch(60L, "IMP-FROZEN");
         when(batchMapper.selectBizImportBatchById(60L)).thenReturn(batch);
 
         BizImportRow r1 = importRow(1, normalizedJson("T001", "2025-2026-1", "60"));
@@ -199,7 +215,7 @@ class PositionWorkloadImportServiceImplTest
         assertThat(result.getFailCount()).isEqualTo(1);
         verify(assignmentMapper, never()).insertBizRoleAssignment(any());
         // 入口先认领(1→2)，回放有失败行再转失败(2→4)
-        verify(previewStore).markConfirmed(60L);
+        verify(previewStore).claimPosition(new ImportConfirmRequest(60L, "tok", false), "source");
         verify(previewStore).markFailed(60L);
     }
 
@@ -236,19 +252,55 @@ class PositionWorkloadImportServiceImplTest
         setField(service, "importRowMapper", rowMapper);
         setField(service, "importPreviewStore", previewStore);
 
-        BizImportBatch batch = new BizImportBatch();
-        batch.setId(80L);
-        batch.setBatchNo("IMP-CLAIM");
+        BizImportBatch batch = pendingBatch(80L, "IMP-CLAIM");
         when(batchMapper.selectBizImportBatchById(80L)).thenReturn(batch);
         when(rowMapper.selectByBatchIdAndStatus(80L, "READY")).thenReturn(java.util.List.of());
         org.mockito.Mockito.doThrow(new ServiceException("批次状态并发冲突，请刷新后重试"))
-                .when(previewStore).markConfirmed(80L);
+                .when(previewStore).claimPosition(new ImportConfirmRequest(80L, "tok", false), "source");
 
         assertThatThrownBy(() -> service.confirm(new ImportConfirmRequest(80L, "tok", false)))
                 .isInstanceOf(ServiceException.class);
 
         verify(rowMapper, never()).selectByBatchIdAndStatus(any(), any());
         verify(batchMapper, never()).updateBizImportBatch(any());
+    }
+
+    @Test
+    void confirmRejectsWrongTypeOwnerAndExpiredBatchBeforeClaim() throws Exception
+    {
+        PositionWorkloadImportServiceImpl service = new PositionWorkloadImportServiceImpl();
+        BizImportBatchMapper batchMapper = mock(BizImportBatchMapper.class);
+        ImportPreviewStore previewStore = mock(ImportPreviewStore.class);
+        setField(service, "importBatchMapper", batchMapper);
+        setField(service, "importPreviewStore", previewStore);
+
+        BizImportBatch batch = pendingBatch(81L, "IMP-CHECK");
+        when(batchMapper.selectBizImportBatchById(81L)).thenReturn(batch);
+        var command = new ImportConfirmRequest(81L, "token", false);
+
+        batch.setImportType("TEACHING_TASK");
+        assertThatThrownBy(() -> service.confirm(command)).hasMessageContaining("不是岗位减免");
+        batch.setImportType("POSITION_WORKLOAD");
+        batch.setOperatorId(1002L);
+        assertThatThrownBy(() -> service.confirm(command)).hasMessageContaining("本人");
+        batch.setOperatorId(1001L);
+        batch.setCreateTime(java.util.Date.from(java.time.Instant.now().minusSeconds(1801)));
+        assertThatThrownBy(() -> service.confirm(command)).hasMessageContaining("过期");
+
+        org.mockito.Mockito.verifyNoInteractions(previewStore);
+    }
+
+    private static BizImportBatch pendingBatch(long id, String batchNo)
+    {
+        BizImportBatch batch = new BizImportBatch();
+        batch.setId(id);
+        batch.setBatchNo(batchNo);
+        batch.setImportType("POSITION_WORKLOAD");
+        batch.setSourceHash("source");
+        batch.setOperatorId(1001L);
+        batch.setCreateTime(new java.util.Date());
+        batch.setTotalCount(2L);
+        return batch;
     }
 
     // ==================== 辅助 ====================

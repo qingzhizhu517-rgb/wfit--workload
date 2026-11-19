@@ -1,5 +1,7 @@
 package com.workload.system.domain.dto.importing;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 /**
  * 预检/错误行的对外视图。
  *
@@ -16,6 +18,16 @@ package com.workload.system.domain.dto.importing;
  * @author wflg
  */
 public record ImportRowView(int rowNo, String userCode, String userName, String status,
-        String errorCode, String errorMessage)
+        String errorCode, String errorMessage, @JsonInclude(JsonInclude.Include.NON_NULL) Position position)
 {
+    public ImportRowView(int rowNo, String userCode, String userName, String status,
+            String errorCode, String errorMessage)
+    {
+        this(rowNo, userCode, userName, status, errorCode, errorMessage, null);
+    }
+
+    /** 岗位预检仅补充核对所需的白名单字段，绝不返回原始行。 */
+    public record Position(String semester, String positionWorkload)
+    {
+    }
 }

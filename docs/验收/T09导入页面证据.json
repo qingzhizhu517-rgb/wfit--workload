@@ -1,0 +1,71 @@
+{
+  "date": "2026-11-19",
+  "base_commit": "0a22423c2caea5ae1e5b46f97adec5cb28be4d26",
+  "backend_regular_tests": 789,
+  "frontend_behavior_tests": 24,
+  "frontend_tooling_tests": 5,
+  "new_lint_violations": 0,
+  "http": {
+    "checks": [
+      "assistant downloads real POST workbook",
+      "read-only role cannot preview position upload",
+      "read-only role cannot preview roster",
+      "read-only role cannot preview position upload",
+      "read-only role cannot preview roster",
+      "assistant can preview a roster",
+      "roster permission does not grant direct import",
+      "wrong semester format is reported",
+      "position preview shows stored input",
+      "same source can be re-previewed before confirmation",
+      "separate pending batch for expiry check",
+      "another operator cannot confirm the batch",
+      "incorrect confirmation token is rejected",
+      "expired preview cannot be confirmed",
+      "concurrent confirmation of two batches for the same file writes only once",
+      "retry of already consumed batch cannot write again"
+    ],
+    "receipt": {
+      "batchId": 4,
+      "errors": [
+        {
+          "rowIndex": 3,
+          "message": "工号 'T09_NO_SUCH_TEACHER' 不存在"
+        }
+      ],
+      "failCount": 1,
+      "skipCount": 1,
+      "successCount": 1,
+      "totalCount": 3
+    },
+    "role_rows": 1,
+    "roster_business_write": false
+  },
+  "browser": {
+    "positionDownload": true,
+    "blockedPreview": true,
+    "errorDownload": true,
+    "positionReceipt": "1/0/0",
+    "rosterPreviewOnly": true,
+    "pageErrors": 0
+  },
+  "browser_database": {
+    "position_rows": 1,
+    "workload_hours": "42.75",
+    "new_roster_accounts": 0,
+    "confirmation_tokens_in_oper_log": 0
+  },
+  "protected_original_files": 43,
+  "original_database_touched": false,
+  "deployed": false,
+  "artifacts_sha256": {
+    "wfit-t09-package-final.log": "00e4066b0242da1049256ccefc7ba5606c1d5389c016ba0c1ff61a1cae88b744",
+    "wfit-t09-unit-final.log": "748048e654eb24149a99047c379d2f9d3cf2d447c5906064ac895f1bed99b464",
+    "wfit-t09-tooling-final.log": "922e00003bb22c8078e833e67dff804ba22cf6998edce7d11968347975b5cb58",
+    "wfit-t09-lint-verified.log": "c87eae13f27e7bf91d6f83277a881d6f820b7fb9972ce353c3a9148963693d44",
+    "wfit-t09-build-verified.log": "3e5e85e751f517cc3ef29ad9ffa71275284c54d257b2de92f2ed0016fdeb352e",
+    "wfit-t09-http-proof.json": "821657ff4d7d623253ff7e542bd8a9a582c500449dec2b0c3307d094555fe1dc",
+    "wfit-t09-browser-fixed.log": "78cb3ced55bf849680447b7d98367278baa8f1c4ad59514c2dd553dcf05ed6fb",
+    "wfit-t09-position-preview.png": "cc9554a3d9e2ceeb941688a8d8e2a514f5a2effa671f4c4160d4d3bde4ba3718",
+    "wfit-t09-roster-preview.png": "53a8404de5a68271c49c176bc39d49cd53e147b9f4892febb5efeb2639347e72"
+  }
+}

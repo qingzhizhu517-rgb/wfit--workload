@@ -156,6 +156,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where id = #{id} and status = #{expectedStatus}
     </update>
 
+    <select id="selectSourceBatchesForUpdate" resultMap="BizImportBatchResult"
+            flushCache="true" useCache="false">
+        <include refid="selectBizImportBatchVo"/>
+        where import_type = #{importType} and source_hash = #{sourceHash}
+        order by id for update
+    </select>
+
     <!-- 文件去重：同类型 + 源哈希、且已导入(2) 的批次数（阻断/放弃的历史批次不计） -->
     <select id="countConfirmedBySource" resultType="int">
         select count(1) from biz_import_batch

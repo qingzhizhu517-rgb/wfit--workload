@@ -42,3 +42,23 @@ export function delTeacherProfile(userId) {
     method: 'delete'
   })
 }
+
+export function previewTeacherProfile(file) {
+  const data = new FormData()
+  data.append('file', file)
+  return request({
+    url: '/system/teacherProfile/importPreview',
+    method: 'post',
+    headers: { 'Content-Type': 'multipart/form-data', repeatSubmit: false },
+    timeout: 60000,
+    data
+  })
+}
+
+export function downloadLegacyTeacherProfileTemplate() {
+  return request({
+    url: '/system/teacherProfile/importTemplate',
+    method: 'get',
+    responseType: 'blob'
+  })
+}

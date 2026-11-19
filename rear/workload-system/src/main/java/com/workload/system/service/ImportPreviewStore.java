@@ -43,6 +43,9 @@ public interface ImportPreviewStore
      */
     int markConfirmed(Long batchId);
 
+    /** 对相同岗位源文件串行认领，防止多次预检后跨批次写入。 */
+    void claimPosition(ImportConfirmRequest request, String sourceHash);
+
     /**
      * 确认失败，将批次从待确认(1)置为失败(4)。
      *

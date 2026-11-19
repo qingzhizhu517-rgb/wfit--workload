@@ -42,3 +42,25 @@ export function delRoleAssignment(id) {
     method: 'delete'
   })
 }
+
+export function previewRoleAssignment(file) {
+  const data = new FormData()
+  data.append('file', file)
+  return request({
+    url: '/system/roleAssignment/importPreview',
+    method: 'post',
+    headers: { 'Content-Type': 'multipart/form-data', repeatSubmit: false },
+    timeout: 60000,
+    data
+  })
+}
+
+export function confirmRoleAssignment(data) {
+  return request({
+    url: '/system/roleAssignment/importConfirm',
+    method: 'post',
+    headers: { repeatSubmit: false },
+    timeout: 120000,
+    data
+  })
+}

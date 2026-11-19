@@ -2,6 +2,7 @@ package com.workload.system.service.impl;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.workload.common.exception.ServiceException;
 import com.workload.system.domain.BizImportBatch;
@@ -87,6 +88,38 @@ public class ImportPreviewStoreImpl implements ImportPreviewStore
         int affected = batchMapper.markConfirmed(batchId, STATUS_PENDING, STATUS_IMPORTED, operatorOf(batch));
         assertSingleRow(affected);
         return affected;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void claimPosition(ImportConfirmRequest request, String sourceHash)
+    {
+        if (sourceHash == null || sourceHash.isBlank())
+        {
+            throw new ServiceException("批次缺少文件来源，请重新预检", 409);
+        }
+        var sourceBatches = batchMapper.selectSourceBatchesForUpdate("POSITION_WORKLOAD", sourceHash);
+        boolean found = false;
+        for (BizImportBatch candidate : sourceBatches)
+        {
+            if (request.batchId().equals(candidate.getId()))
+            {
+                found = true;
+                continue;
+            }
+            if (Integer.valueOf(STATUS_IMPORTED).equals(candidate.getStatus()) ||
+                    (Integer.valueOf(STATUS_FAILED).equals(candidate.getStatus())
+                     && candidate.getSuccessCount() != null && candidate.getSuccessCount() > 0))
+            {
+                throw new ServiceException("该文件已导入或已有部分记录写入，请核对回执后仅修正失败行", 409);
+            }
+        }
+        if (!found)
+        {
+            throw new ServiceException("批次来源已变化，请重新预检", 409);
+        }
+        assertConfirmable(request);
+        markConfirmed(request.batchId());
     }
 
     @Override

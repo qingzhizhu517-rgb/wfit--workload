@@ -15,6 +15,7 @@
 | 33_factor_provenance.sql | workload_item、allowance_item | 两个可空LONGTEXT来源/实算证据列；旧行保持NULL，不回填历史 |
 | 34_settlement_snapshot.sql | summary、pay_record及33来源结构 | 只追加结算快照表及唯一summary/version；两个可空pointer；不回填历史 |
 | 35_workload_review_contract.sql | through34、biz_audit_log、业务菜单及角色 | batch/item_review/线下补差三表；summary版本0及可空批次/日期；audit_log仅三nullable列；六项隐藏F权限最小授予；不回填历史 |
+| 36_import_ui_permissions.sql | through35、2001/2003菜单及角色 | 岗位减免导入和只读花名册预检两项隐藏权限，授予管理与教务；保留旧直接导入权限 |
 
 2026-10-30，33在13306验证副本与QA克隆分别执行两轮通过，两业务表全部原列/行数哈希不变；新列类型/可空及只读检查器通过，见`docs/验收/33迁移演练证据.json`。B已完成来源链隔离验收，见`docs/验收/T05因子与其他酬金来源.md`。
 
@@ -36,7 +37,7 @@ python3 rear/scripts/check-migrations.py --mysql /usr/local/mysql/bin/mysql
 
 ## 空库与历史脚本
 
-空的专用开发库候选顺序：`ry_20260321 → quartz → 01 → 02 → 03 → 04 → 05 → 06 → 08 → 13 → 16 → 17 → 18 → 19 → 23 → 24 → 25 → 26 → 27 → 28 → 30 → 31 → 32 → 33 → 34 → 35`。2026-11-06在13306独立空库wfit_fresh_20261106按此顺序完整执行26个脚本通过，形成58表、216项只读契约检查通过；已验收748e3c2应用独立18085启动健康200并停止。另在独立13308 MySQL8.4.11复现26脚本/58表216检查，并从9副本逻辑恢复保全全部biz行hash，748e3c2启动健康200；MySQL8.0未验，不等于完整业务链验收。证据见`docs/验收/空库初始化MySQL9证据.json`、`docs/验收/空库初始化MySQL8与恢复证据.json`。该路径包含测试数据与测试账号，不直接用于共享部署。
+空的专用开发库候选顺序：`ry_20260321 → quartz → 01 → 02 → 03 → 04 → 05 → 06 → 08 → 13 → 16 → 17 → 18 → 19 → 23 → 24 → 25 → 26 → 27 → 28 → 30 → 31 → 32 → 33 → 34 → 35 → 36`。2026-11-06在13306独立空库wfit_fresh_20261106按此顺序完整执行26个脚本通过，形成58表、216项只读契约检查通过；已验收748e3c2应用独立18085启动健康200并停止。另在独立13308 MySQL8.4.11复现26脚本/58表216检查，并从9副本逻辑恢复保全全部biz行hash，748e3c2启动健康200；MySQL8.0未验，不等于完整业务链验收。证据见`docs/验收/空库初始化MySQL9证据.json`、`docs/验收/空库初始化MySQL8与恢复证据.json`。该路径包含测试数据与测试账号，不直接用于共享部署。
 
 | 脚本 | 使用边界与检查 |
 |---|---|
@@ -100,6 +101,7 @@ python3 rear/scripts/check-migrations.py --mysql /usr/local/mysql/bin/mysql
 | `33_factor_provenance.sql` | `389a7e9a2d3429f9e5ed1fe2fe5c67e675908fb938ba7832354f10429eda4dff` |
 | `34_settlement_snapshot.sql` | `1ce51db2a0684d288d072480817b98af826d50e0d4aa1bd6bd241672d814c6f4` |
 | `35_workload_review_contract.sql` | `58230eb606e901e7540cadf0810b91518f0f7384b6b07e339cca5421658e93ce` |
+| `36_import_ui_permissions.sql` | `52ce20ad0e736c6ee638d8a2fa4758d178724882540de4cb9d874ad559043741` |
 | `quartz.sql` | `68ddc1c2dcd003e5a5470d88f23bfe8daee54d2b6ae77c720e5b82f8dd57ef0a` |
 | `ry_20260321.sql` | `c9fbf093800da257534a3329a82d77ab2d5987d9987639c92a43026a33ff7f69` |
 
@@ -114,3 +116,5 @@ python3 rear/scripts/check-migrations.py --mysql /usr/local/mysql/bin/mysql
 35的六项权限按perms查重自动分配menu_id，均为2020下隐藏F按钮；waive和追加补差仅admin/biz_admin，其它四权限再授jiaowu/assistant，teacher/leader无新审核权限。保留既有system:workloadItem:review（草稿核对）。重复执行只补授权矩阵并清除六项新增权限的越权关联，不重置其它菜单。幂等操作需独占迁移窗口，不能并行执行多个迁移进程。
 
 审核证据JSON格式、生命周期/CAS、补差永久只追加、终审门禁和教师本人范围由T07落实；35不是这些业务约束已经上线的证明。2026-11-06在MySQL9.0.1的两个13306克隆各执行两轮35通过，全部原biz原列行数/hash不变、三个新表空、checker通过；另每库14项共28项事务回滚约束/唯一键用例通过，见`docs/验收/35迁移演练证据.json`。MySQL8与整套空库初始化尚未验证。回退保留新增结构/证据，不DROP。
+
+36只新增两个隐藏菜单权限和对应角色关联。安装后重新登录获取权限。执行前核对菜单编号20017、20036无其他用途，旧库按迁移顺序执行，不重放菜单种子。

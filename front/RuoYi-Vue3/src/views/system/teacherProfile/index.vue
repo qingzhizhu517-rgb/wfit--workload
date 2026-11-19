@@ -129,13 +129,24 @@
       </el-col>
       <el-col :span="1.5">
         <el-button
+          v-hasPermi="['system:teacherProfile:preview', 'system:teacherProfile:import']"
+          type="primary"
+          plain
+          icon="Upload"
+          @click="rosterPreviewOpen = true"
+        >
+          花名册预检
+        </el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
           v-hasPermi="['system:teacherProfile:import']"
           type="info"
           plain
           icon="Upload2"
           @click="handleImport"
         >
-          导入
+          直接导入档案
         </el-button>
       </el-col>
       <el-col :span="1.5">
@@ -345,13 +356,21 @@
       </template>
     </el-dialog>
 
-    <!-- 导入对话框 -->
+    <workload-import-dialog v-model="rosterPreviewOpen" />
+
+    <!-- 直接导入旧格式档案 -->
     <el-dialog
       v-model="upload.open"
       :title="upload.title"
       width="400px"
       append-to-body
     >
+      <el-alert
+        title="此入口会创建或更新教师档案及账号。只核对花名册请使用「花名册预检」。"
+        type="warning"
+        :closable="false"
+        class="mb8"
+      />
       <el-upload
         ref="uploadRef"
         :limit="1"
@@ -571,7 +590,9 @@
 </template>
 
 <script setup name="TeacherProfile">
-import { listTeacherProfile, getTeacherProfile, delTeacherProfile, addTeacherProfile, updateTeacherProfile } from '@/api/system/teacherProfile'
+import { listTeacherProfile, getTeacherProfile, delTeacherProfile, addTeacherProfile, updateTeacherProfile, downloadLegacyTeacherProfileTemplate } from '@/api/system/teacherProfile'
+import WorkloadImportDialog from '@/components/WorkloadImportDialog/index.vue'
+import { saveBlobAsFile } from '@/utils/blobDownload'
 import UserSelect from '@/components/UserSelect/index.vue'
 import { useUserMap, refresh as refreshUserCache } from '@/utils/userCache'
 import { getToken } from '@/utils/auth'
@@ -581,6 +602,7 @@ import {
 } from '@/utils/bizDict'
 
 const { proxy } = getCurrentInstance()
+const rosterPreviewOpen = ref(false)
 const { userName, userCode, deptName } = useUserMap()
 
 /** 职称/人员性质列 biz-tag 映射（由 bizDict Options 转换） */
@@ -758,8 +780,12 @@ function handleImport() {
 }
 
 /** 下载模板操作 */
-function importTemplate() {
-  proxy.download('system/teacherProfile/importTemplate', {}, 'teacherProfile_template.xlsx')
+async function importTemplate() {
+  try {
+    await saveBlobAsFile(await downloadLegacyTeacherProfileTemplate(), '教师档案直接导入模板.xlsx')
+  } catch (error) {
+    proxy.$modal.msgError(error.message || '模板下载失败')
+  }
 }
 
 /** 文件上传中处理 */
@@ -772,7 +798,15 @@ function handleFileSuccess(response, file, fileList) {
   upload.open = false
   upload.isUploading = false
   proxy.$refs['uploadRef'].clearFiles()
-  proxy.$alert('<div style=\'overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;\'>' + response.msg + '</div>', '导入结果', { dangerouslyUseHTMLString: true })
+  if (response.code !== 200) {
+    proxy.$modal.msgError(response.msg || '导入失败')
+    return
+  }
+  const result = response.data
+  const summary = `成功 ${result.successCount} 行，跳过 ${result.skipCount} 行，失败 ${result.failCount} 行`
+  const details = (result.errors || []).slice(0, 10).map(row => `源行 ${row.rowIndex}：${row.message}`)
+  if (result.failCount > details.length) details.push('仅显示前 10 条失败原因')
+  proxy.$alert([summary, ...details].join('；'), '直接导入回执')
   // 导入会新增用户，先刷新用户缓存，教师/院部列才能正确回显姓名而非裸 userId
   refreshUserCache().then(getList)
 }

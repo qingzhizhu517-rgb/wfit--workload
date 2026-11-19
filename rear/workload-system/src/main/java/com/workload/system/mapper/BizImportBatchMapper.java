@@ -86,6 +86,10 @@ public interface BizImportBatchMapper
     public int markStatus(@Param("id") Long id, @Param("expectedStatus") int expectedStatus,
             @Param("targetStatus") int targetStatus, @Param("operator") String operator);
 
+    /** Lock the batches sharing a position import source before claiming one. */
+    List<BizImportBatch> selectSourceBatchesForUpdate(@Param("importType") String importType,
+            @Param("sourceHash") String sourceHash);
+
     /**
      * 统计同一类型 + 源文件哈希、且已进入终态「已导入(2)」的批次数。
      * 用于预检时的文件去重：同一文件已成功导入过则拒绝再次导入；
