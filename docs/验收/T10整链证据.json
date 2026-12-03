@@ -1,0 +1,1068 @@
+{
+  "date": "2026-12-03",
+  "baseline": "8892ef7",
+  "code_commit": "8cafefdc722d1885aa990150a8cd0b6c14e67743",
+  "technical_acceptance": "PASSED",
+  "business_signoff": "PENDING",
+  "runtime": {
+    "db": "wfit_t10_20261203_r3",
+    "app_port": "18090",
+    "redis_port": "16390",
+    "mysql_port": "13306",
+    "jar_sha256": "e44012d9c64b9e3a04115b19705d7782cae326fa425f4f53231fd64923abbf3f",
+    "formal_start_semester": "",
+    "test_semesters": [
+      "2099-2100-1",
+      "2099-2100-2"
+    ]
+  },
+  "clone": {
+    "source": "wfit_t09_20261119",
+    "target": "wfit_t10_20261203_r3",
+    "mysql_version": "9.0.1",
+    "port": 13306,
+    "table_count": 58,
+    "source_before": "656fa03e76f9dd8906c4ed0b98995376828a7079799c77ccd6e95d9885f16db4",
+    "source_after": "656fa03e76f9dd8906c4ed0b98995376828a7079799c77ccd6e95d9885f16db4",
+    "target_before": "656fa03e76f9dd8906c4ed0b98995376828a7079799c77ccd6e95d9885f16db4"
+  },
+  "preservation": {
+    "desktop_head": "dcb452e",
+    "desktop_verified_files": 43,
+    "desktop_status_sha256": "b8b12b934b74d9723f8f261be8449d34d9791636e9978e70c2e46fb4017b2d97",
+    "t09_sha256_before": "656fa03e76f9dd8906c4ed0b98995376828a7079799c77ccd6e95d9885f16db4",
+    "t09_sha256_after": "656fa03e76f9dd8906c4ed0b98995376828a7079799c77ccd6e95d9885f16db4",
+    "original_mysql_connections": 0
+  },
+  "migration": {
+    "latest": "37_final_report_snapshot.sql",
+    "sha256": "a445dde06acf3e31cb698a874b8e9b142b52719b26439d9268b8532accb74313",
+    "idempotent_runs": 2,
+    "table_count": 59,
+    "read_only_checks": 228
+  },
+  "expected_before_import_sha256": "0a934f9acc394479a4eb3b3c0f8b99cb3d9c545572e8a59940c2ea1a0c165ebe",
+  "http_observations": 229,
+  "binary_responses": 22,
+  "phases": [
+    "seed",
+    "imports",
+    "calculate",
+    "review",
+    "finalize",
+    "exports",
+    "partial",
+    "historical",
+    "pages"
+  ],
+  "import_receipts": [
+    {
+      "check": "import receipt",
+      "batch": 8,
+      "data": null
+    },
+    {
+      "check": "import receipt",
+      "batch": 9,
+      "data": {
+        "batchId": 9,
+        "errors": [],
+        "failCount": 0,
+        "skipCount": 0,
+        "successCount": 14,
+        "totalCount": 14
+      }
+    },
+    {
+      "check": "import receipt",
+      "batch": 10,
+      "data": {
+        "batchId": 10,
+        "errors": [],
+        "failCount": 0,
+        "skipCount": 0,
+        "successCount": 2,
+        "totalCount": 2
+      }
+    },
+    {
+      "check": "import receipt",
+      "batch": 11,
+      "data": {
+        "batchId": 11,
+        "errors": [
+          {
+            "rowIndex": 1,
+            "message": "学期汇总已进入审批流程，数据已冻结"
+          }
+        ],
+        "failCount": 1,
+        "skipCount": 1,
+        "successCount": 1,
+        "totalCount": 3
+      }
+    },
+    {
+      "check": "import receipt",
+      "batch": 11,
+      "data": null
+    },
+    {
+      "check": "import receipt",
+      "batch": 12,
+      "data": {
+        "batchId": 12,
+        "errors": [],
+        "failCount": 0,
+        "skipCount": 0,
+        "successCount": 10,
+        "totalCount": 10
+      }
+    }
+  ],
+  "item_db_api": [
+    {
+      "check": "item DB/API",
+      "name": "T10理论",
+      "id": 627,
+      "workload": "290.40",
+      "over_limit": "0",
+      "calculation_version": 4,
+      "snapshot_hash": "fe626702e1ad4cb3139228661d67be73bd887c839b1ceb8885b34449b293ddbc",
+      "factors": [
+        {
+          "key": "J1",
+          "value": "200.00",
+          "source": "IMPORT_INPUT",
+          "description": "理论学时",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "4f7aa3202043f4812ef351915af613ef6181d506f05ed0d25c8d63acaa95319e",
+          "sourceRef": "4f7aa3202043f4812ef351915af613ef6181d506f05ed0d25c8d63acaa95319e"
+        },
+        {
+          "key": "C1",
+          "value": "1.10",
+          "source": "APPROVED_OVERRIDE",
+          "description": "重复系数",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "3df91ea2359849da276a10834e804b05c032bf5e9352c168790b3665a879a95c",
+          "sourceRef": "3df91ea2359849da276a10834e804b05c032bf5e9352c168790b3665a879a95c"
+        },
+        {
+          "key": "K1",
+          "value": "1.10",
+          "source": "CODE_POLICY",
+          "description": "课程类型系数",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "03563ea532b34d65833dd120d1af5b9f5890574bfd027eff9c54ca115439568f",
+          "sourceRef": "03563ea532b34d65833dd120d1af5b9f5890574bfd027eff9c54ca115439568f"
+        },
+        {
+          "key": "Q1",
+          "value": "1.00",
+          "source": "CODE_POLICY",
+          "description": "教学质量系数",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "21c60f257683da940ba328b81c45786b8b97e788a83a66b8fc3090538874169b",
+          "sourceRef": "21c60f257683da940ba328b81c45786b8b97e788a83a66b8fc3090538874169b"
+        },
+        {
+          "key": "Q2",
+          "value": "1.00",
+          "source": "CODE_POLICY",
+          "description": "课程质量系数",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "2893aaccf23740394c8bede0071538e5615725cdfbb0fb105362e1ee931fc1b0",
+          "sourceRef": "2893aaccf23740394c8bede0071538e5615725cdfbb0fb105362e1ee931fc1b0"
+        },
+        {
+          "key": "N",
+          "value": "1.20",
+          "source": "DB_RULE",
+          "description": "合堂系数",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "433d1e36b1ed91ae567e3039d28e108580f93941282f8bd3892b65b0b9473218",
+          "sourceRef": "433d1e36b1ed91ae567e3039d28e108580f93941282f8bd3892b65b0b9473218"
+        },
+        {
+          "key": "Q3",
+          "value": "1.00",
+          "source": "CODE_POLICY",
+          "description": "全外文系数（仅展示，不参与计算）",
+          "status": "DISPLAY_ONLY",
+          "ruleCode": null,
+          "ruleVersion": "34715b0ed9fa225070412eb3e2e3df328657dea0989fd0e65076503253cfc637",
+          "sourceRef": "34715b0ed9fa225070412eb3e2e3df328657dea0989fd0e65076503253cfc637"
+        }
+      ],
+      "expression": "J1 × C1 × K1 × Q1 × Q2 × N",
+      "decisions": []
+    },
+    {
+      "check": "item DB/API",
+      "name": "T10实践",
+      "id": 628,
+      "workload": "32.40",
+      "over_limit": "0",
+      "calculation_version": 3,
+      "snapshot_hash": "80b4d313aa981d463b678e832c82b5e5ac448a97bdd4a0f1bfccbeef55a0e455",
+      "factors": [
+        {
+          "key": "J2",
+          "value": "40.00",
+          "source": "IMPORT_INPUT",
+          "description": "实践学时",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "76bb8abb81c48b9e8363bd37cf84336830bd4b61e41a9c3a5d339312b508b805",
+          "sourceRef": "76bb8abb81c48b9e8363bd37cf84336830bd4b61e41a9c3a5d339312b508b805"
+        },
+        {
+          "key": "K",
+          "value": "0.90",
+          "source": "DB_RULE",
+          "description": "专业类别系数",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "0b6c84276037c00026c97e129d2563580d2c9214064a20641be2c714e27ae35b",
+          "sourceRef": "0b6c84276037c00026c97e129d2563580d2c9214064a20641be2c714e27ae35b"
+        },
+        {
+          "key": "C2",
+          "value": "0.90",
+          "source": "CODE_POLICY",
+          "description": "实践重复系数",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "84d2ee2444ba3338a348d51879dcd71652832eb0fab4274c4a8a6aa8eb910b97",
+          "sourceRef": "84d2ee2444ba3338a348d51879dcd71652832eb0fab4274c4a8a6aa8eb910b97"
+        },
+        {
+          "key": "Q1",
+          "value": "1.00",
+          "source": "CODE_POLICY",
+          "description": "教学质量系数",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "4d7c4685713c6ee05b8c22a2c4fdde7a4993c12d1b07eec2548e8fa734b186fa",
+          "sourceRef": "4d7c4685713c6ee05b8c22a2c4fdde7a4993c12d1b07eec2548e8fa734b186fa"
+        },
+        {
+          "key": "Q2",
+          "value": "1.00",
+          "source": "CODE_POLICY",
+          "description": "课程质量系数",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "c989e93af4b193c6a3d400ec84551196367a8e2f0dda12b2c17f1fe03cb05e9c",
+          "sourceRef": "c989e93af4b193c6a3d400ec84551196367a8e2f0dda12b2c17f1fe03cb05e9c"
+        },
+        {
+          "key": "Q3",
+          "value": "1.00",
+          "source": "CODE_POLICY",
+          "description": "全外文系数（仅展示，不参与计算）",
+          "status": "DISPLAY_ONLY",
+          "ruleCode": null,
+          "ruleVersion": "a11688c6dcc0f4b21a9dd6c36d8bbef7e4ff19d7fffd17204aaec39c3099a9cb",
+          "sourceRef": "a11688c6dcc0f4b21a9dd6c36d8bbef7e4ff19d7fffd17204aaec39c3099a9cb"
+        }
+      ],
+      "expression": "J2 × K × C2 × Q1 × Q2",
+      "decisions": []
+    },
+    {
+      "check": "item DB/API",
+      "name": "T10实训",
+      "id": 629,
+      "workload": "9.00",
+      "over_limit": "0",
+      "calculation_version": 3,
+      "snapshot_hash": "1b6b57f197e23bc9ff0cf98f92f79dd7ac03a8ab8dfd4d26284ecc31a41243cb",
+      "factors": [
+        {
+          "key": "T",
+          "value": "2.50",
+          "source": "IMPORT_INPUT",
+          "description": "实际天数",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "bac7acb4766f401ea1ab0011109c0f18de9a85b3ea17836b4f82593cb99e4eb8",
+          "sourceRef": "bac7acb4766f401ea1ab0011109c0f18de9a85b3ea17836b4f82593cb99e4eb8"
+        },
+        {
+          "key": "D",
+          "value": "4.00",
+          "source": "DB_RULE",
+          "description": "指导系数",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "71381004d7ceacd73c14b28784f00a4e452cf181bd476a991f41d25fc272b5bb",
+          "sourceRef": "71381004d7ceacd73c14b28784f00a4e452cf181bd476a991f41d25fc272b5bb"
+        },
+        {
+          "key": "K",
+          "value": "0.90",
+          "source": "DB_RULE",
+          "description": "重复系数",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "600f1e15dcef7dfdeb8a04ec9006248785f64b60988e5e3580e472f27748c292",
+          "sourceRef": "600f1e15dcef7dfdeb8a04ec9006248785f64b60988e5e3580e472f27748c292"
+        },
+        {
+          "key": "Q1",
+          "value": "1.00",
+          "source": "CODE_POLICY",
+          "description": "教学质量系数",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "730a97ee6f546b5f348d3112cb875b9b0e26de8bf373eb3a26eaa2cd222557a5",
+          "sourceRef": "730a97ee6f546b5f348d3112cb875b9b0e26de8bf373eb3a26eaa2cd222557a5"
+        },
+        {
+          "key": "Q2",
+          "value": "1.00",
+          "source": "CODE_POLICY",
+          "description": "课程质量系数",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "f33f9ebf0257e348bb32ec0f286c27fb5c1d5a4ffa7d4f3ef3ba027cad96e37c",
+          "sourceRef": "f33f9ebf0257e348bb32ec0f286c27fb5c1d5a4ffa7d4f3ef3ba027cad96e37c"
+        },
+        {
+          "key": "Q3",
+          "value": "1.00",
+          "source": "CODE_POLICY",
+          "description": "全外文系数（仅展示，不参与计算）",
+          "status": "DISPLAY_ONLY",
+          "ruleCode": null,
+          "ruleVersion": "0100b3c669a05abbfeee0fbd01f0269044e839b1199c1ac3e7b6e303c4048324",
+          "sourceRef": "0100b3c669a05abbfeee0fbd01f0269044e839b1199c1ac3e7b6e303c4048324"
+        }
+      ],
+      "expression": "T × D × K × Q1 × Q2",
+      "decisions": []
+    },
+    {
+      "check": "item DB/API",
+      "name": "T10课程设计",
+      "id": 630,
+      "workload": "52.00",
+      "over_limit": "1",
+      "calculation_version": 3,
+      "snapshot_hash": "4ad726e7548315198cdf9b0e82a9d3c2ace80b633c478593bb00f29a5002ed37",
+      "factors": [
+        {
+          "key": "J4",
+          "value": "2.00",
+          "source": "IMPORT_INPUT",
+          "description": "课程设计学分",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "4494053c712e8bd396b95926aad78e6b5973017cc9cc291babe4a2a609e91283",
+          "sourceRef": "4494053c712e8bd396b95926aad78e6b5973017cc9cc291babe4a2a609e91283"
+        },
+        {
+          "key": "R4",
+          "value": 65,
+          "source": "IMPORT_INPUT",
+          "description": "实际指导人数；超过阈值仅告警，不截断",
+          "status": "WARNING",
+          "ruleCode": null,
+          "ruleVersion": "d0108d7a893d9a1522a1bbae7bc8b78a4279c619fbf361f6e07cadd32b034487",
+          "sourceRef": "d0108d7a893d9a1522a1bbae7bc8b78a4279c619fbf361f6e07cadd32b034487"
+        },
+        {
+          "key": "CONST",
+          "value": "0.40",
+          "source": "DB_RULE",
+          "description": "本次计算实际规则常量",
+          "status": "NORMAL",
+          "ruleCode": "CONST_COURSE_DESIGN",
+          "ruleVersion": "b5ff5b188b258dc3ca4e432319e28b55b8641d2ad28558d8d0c0fd5c451388c2",
+          "sourceRef": "e2c98db84372039d233b9079e28e2f9ae5efc1e0aa7e8c19512f1ecb58ee0c1c"
+        }
+      ],
+      "expression": "J4 × R4 × 0.4",
+      "decisions": [
+        {
+          "key": "G4_LIMIT",
+          "ruleRef": "996b8f3a6e26ac29d3790142ab3909bfa0660aa7186772a96ac6fae9349b27a3",
+          "inputKey": "R4",
+          "operation": "GT",
+          "threshold": "60.00",
+          "result": true,
+          "educationLevel": null
+        }
+      ]
+    },
+    {
+      "check": "item DB/API",
+      "name": "T10论文理工",
+      "id": 631,
+      "workload": "27.00",
+      "over_limit": "0",
+      "calculation_version": 3,
+      "snapshot_hash": "8620e3fb0d665c631292ef9f74e25eab3a2c7df0926879c55995ff57a13c9297",
+      "factors": [
+        {
+          "key": "R5",
+          "value": 3,
+          "source": "IMPORT_INPUT",
+          "description": "实际指导人数；超过申报阈值须报批但不封顶",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "7408399b90e51622f796c1a91efec8d4b31db97bbebb4d4cb841ac1379d2dbaa",
+          "sourceRef": "7408399b90e51622f796c1a91efec8d4b31db97bbebb4d4cb841ac1379d2dbaa"
+        },
+        {
+          "key": "K5",
+          "value": "9.00",
+          "source": "DB_RULE",
+          "description": "毕业论文指导系数",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "736270c36085f7c3d19360d775ed391f0b9ab127688644becae7db711d6eb994",
+          "sourceRef": "736270c36085f7c3d19360d775ed391f0b9ab127688644becae7db711d6eb994"
+        }
+      ],
+      "expression": "R5 × K5",
+      "decisions": [
+        {
+          "key": "G5_APPROVAL",
+          "ruleRef": "24ce7b109290ccfe6340602c3ab70e9365055a1b51c5b03d2c6a1bed4e3489f0",
+          "inputKey": "R5",
+          "operation": "GT",
+          "threshold": "8.00",
+          "result": false,
+          "educationLevel": "本科"
+        }
+      ]
+    },
+    {
+      "check": "item DB/API",
+      "name": "T10论文文史",
+      "id": 632,
+      "workload": "12.00",
+      "over_limit": "0",
+      "calculation_version": 3,
+      "snapshot_hash": "d1681266982c667c23cb6b0b910c9b5555d24b9173cc75bdfc92b6a4ddb25025",
+      "factors": [
+        {
+          "key": "R5",
+          "value": 2,
+          "source": "IMPORT_INPUT",
+          "description": "实际指导人数；超过申报阈值须报批但不封顶",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "975362ad7eb6db3c56f835329903814599ab90177625bf55df8982fa3c6b655e",
+          "sourceRef": "975362ad7eb6db3c56f835329903814599ab90177625bf55df8982fa3c6b655e"
+        },
+        {
+          "key": "K5",
+          "value": "6.00",
+          "source": "DB_RULE",
+          "description": "毕业论文指导系数",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "f2634ea6e6cf99e3a78e0b7a1de676f200f36c7150b2ddc6d4d39a17daf56139",
+          "sourceRef": "f2634ea6e6cf99e3a78e0b7a1de676f200f36c7150b2ddc6d4d39a17daf56139"
+        }
+      ],
+      "expression": "R5 × K5",
+      "decisions": [
+        {
+          "key": "G5_APPROVAL",
+          "ruleRef": "24ce7b109290ccfe6340602c3ab70e9365055a1b51c5b03d2c6a1bed4e3489f0",
+          "inputKey": "R5",
+          "operation": "GT",
+          "threshold": "8.00",
+          "result": false,
+          "educationLevel": "本科"
+        }
+      ]
+    },
+    {
+      "check": "item DB/API",
+      "name": "T10集中实习",
+      "id": 633,
+      "workload": "24.00",
+      "over_limit": "1",
+      "calculation_version": 3,
+      "snapshot_hash": "b2cd90862120a2f2a31257bbd9d48bdb829612ef12c312c3be7ef75f9b96cf82",
+      "factors": [
+        {
+          "key": "W",
+          "value": "3.00",
+          "source": "IMPORT_INPUT",
+          "description": "实习周数",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": "308f0e8f68e5472c08798cfad2dff3f05565ec7a2ae9e51b753ce30e62a00593",
+          "sourceRef": "308f0e8f68e5472c08798cfad2dff3f05565ec7a2ae9e51b753ce30e62a00593"
+        },
+        {
+          "key": "R6",
+          "value": 25,
+          "source": "IMPORT_INPUT",
+          "description": "实际指导人数",
+          "status": "CAPPED",
+          "ruleCode": null,
+          "ruleVersion": "e6f7b73eea44fc966f69774744692a42f9a64f85c026345ca8542f93165cf271",
+          "sourceRef": "e6f7b73eea44fc966f69774744692a42f9a64f85c026345ca8542f93165cf271"
+        },
+        {
+          "key": "R6_EFFECTIVE",
+          "value": "20.00",
+          "source": "DERIVED",
+          "description": "由实际人数和学期结束日有效规则派生的计入人数：min(R6, 20)",
+          "status": "NORMAL",
+          "ruleCode": null,
+          "ruleVersion": null,
+          "sourceRef": "b7db34df73a1f3ff92ee976d05fe4f91d729e4c08f5f94797953dba76559fa6b"
+        },
+        {
+          "key": "CONST",
+          "value": "0.40",
+          "source": "DB_RULE",
+          "description": "本次计算实际规则常量",
+          "status": "NORMAL",
+          "ruleCode": "CONST_COURSE_DESIGN",
+          "ruleVersion": "b5ff5b188b258dc3ca4e432319e28b55b8641d2ad28558d8d0c0fd5c451388c2",
+          "sourceRef": "e2c98db84372039d233b9079e28e2f9ae5efc1e0aa7e8c19512f1ecb58ee0c1c"
+        }
+      ],
+      "expression": "W × min(R6, 20) × 0.4",
+      "decisions": [
+        {
+          "key": "G6_LIMIT",
+          "ruleRef": "b7db34df73a1f3ff92ee976d05fe4f91d729e4c08f5f94797953dba76559fa6b",
+          "inputKey": "R6",
+          "operation": "GT",
+          "threshold": "20.00",
+          "result": true,
+          "educationLevel": null
+        }
+      ]
+    }
+  ],
+  "allowances_db_api": [
+    {
+      "check": "A–G DB/API amounts",
+      "amounts": {
+        "A": "120.00",
+        "B": "100.00",
+        "C": "240.00",
+        "D": "80.00",
+        "E": "90.00",
+        "F": "450.00",
+        "G": "120.60"
+      }
+    }
+  ],
+  "summary_pay_db_api": [
+    {
+      "check": "database and API amounts",
+      "user_id": 99001,
+      "summary_id": 118,
+      "version": 3,
+      "status": 2,
+      "actual": {
+        "g7": 446.8,
+        "g8": 12.25,
+        "g9": 3.65,
+        "g10": 462.7,
+        "g11": 180.0,
+        "totalWorkload": 642.7,
+        "ratedWorkload": 180.0,
+        "excessWorkload": 462.7,
+        "isCapped": 1,
+        "payRate": 70.0,
+        "performancePay": 25200.0,
+        "otherPayTotal": 1200.6,
+        "totalPay": 26401,
+        "workloadCap": "540.00"
+      }
+    },
+    {
+      "check": "database and API amounts",
+      "user_id": 99002,
+      "summary_id": 119,
+      "version": 1,
+      "status": 2,
+      "actual": {
+        "g7": 150.0,
+        "g8": 0.0,
+        "g9": 0.0,
+        "g10": 150.0,
+        "g11": 0.0,
+        "totalWorkload": 150.0,
+        "ratedWorkload": 180.0,
+        "excessWorkload": 0.0,
+        "isCapped": 0,
+        "payRate": 50.0,
+        "performancePay": 0.0,
+        "otherPayTotal": 30.0,
+        "totalPay": 30,
+        "workloadCap": "540.00"
+      }
+    },
+    {
+      "check": "database and API amounts",
+      "user_id": 99004,
+      "summary_id": 120,
+      "version": 1,
+      "status": 2,
+      "actual": {
+        "g7": 360.0,
+        "g8": 0.0,
+        "g9": 0.0,
+        "g10": 360.0,
+        "g11": 180.0,
+        "totalWorkload": 540.0,
+        "ratedWorkload": 180.0,
+        "excessWorkload": 360.0,
+        "isCapped": 0,
+        "payRate": 70.0,
+        "performancePay": 25200.0,
+        "otherPayTotal": 0.0,
+        "totalPay": 25200,
+        "workloadCap": "540.00"
+      }
+    },
+    {
+      "check": "database and API amounts",
+      "user_id": 99001,
+      "summary_id": 121,
+      "version": 1,
+      "status": 0,
+      "actual": {
+        "g7": 24,
+        "g8": 0,
+        "g9": 0,
+        "g10": 24,
+        "g11": 0,
+        "totalWorkload": 24,
+        "ratedWorkload": 180,
+        "excessWorkload": 0,
+        "workloadCap": 540,
+        "isCapped": 0,
+        "payRate": 70,
+        "payableExcess": 0,
+        "performancePay": "0.00",
+        "otherPayTotal": 0,
+        "totalPay": "0"
+      }
+    }
+  ],
+  "ineligible_zero_writes": {
+    "biz_workload_summary": 0,
+    "biz_pay_record": 0,
+    "biz_workload_report_snapshot": 0
+  },
+  "batch_calculation": [
+    {
+      "check": "batch calculation receipt",
+      "result": {
+        "semester": "2099-2100-1",
+        "includeG11": false,
+        "total": 5,
+        "successCount": 2,
+        "failCount": 3,
+        "generatedG11Count": 0,
+        "recalcItemCount": 4,
+        "failures": [
+          {
+            "userId": 99003,
+            "userName": "酬金外聘讲师(PAY_T99003)",
+            "stage": "RECALC_SUMMARY",
+            "reason": "人员性质不能确认专任绩效资格：外聘"
+          },
+          {
+            "userId": 99005,
+            "userName": "酬金无费率师(PAY_T99005)",
+            "stage": "RECALC_SUMMARY",
+            "reason": "专任绩效结算缺少当期职称费率，禁止完成结算"
+          },
+          {
+            "userId": 99006,
+            "userName": "酬金缺性质教师(PAY_T99006)",
+            "stage": "RECALC_SUMMARY",
+            "reason": "人员性质不能确认专任绩效资格：null"
+          }
+        ]
+      }
+    }
+  ],
+  "batch_review": [
+    {
+      "check": "batch review receipt",
+      "result": {
+        "successCount": 1,
+        "failCount": 1,
+        "failDetails": [
+          {
+            "id": 40,
+            "reason": "审核已处理或版本过期，请刷新"
+          }
+        ]
+      }
+    }
+  ],
+  "reject_resubmit": [
+    {
+      "check": "reject and resubmit",
+      "old_batch": "a3f6ab03-431c-4243-b517-fb0d36f8ac21",
+      "new_batch": "6c9e400f-27c7-4458-afac-c7fdc442e4ce",
+      "old_version": 2,
+      "new_version": 3
+    }
+  ],
+  "archive_rollback": [
+    {
+      "check": "approval rollback on archive write failure",
+      "summary_id": 118,
+      "persisted_status": 1
+    }
+  ],
+  "archives": [
+    {
+      "bound": true,
+      "status": 2,
+      "user_id": 99001,
+      "version": 3,
+      "semester": "2099-2100-1",
+      "signature": "PAY_T99001",
+      "summary_id": 118,
+      "review_hash": "a60bb2329a395c9b03bef788a0e9910956b058723699cbecc6d30b747e65b8e5",
+      "archive_hash": "d699ebadd3c916ef614efbfee33f9d63cb0e2c13668e771a997de36a59b8d4fe",
+      "review_batch": "6c9e400f-27c7-4458-afac-c7fdc442e4ce",
+      "archive_actor": "jiaowu_test",
+      "attachment1_count": 7
+    },
+    {
+      "bound": true,
+      "status": 2,
+      "user_id": 99002,
+      "version": 1,
+      "semester": "2099-2100-1",
+      "signature": "null",
+      "summary_id": 119,
+      "review_hash": "b38fe1c194b8e35148aedd5a8710273bd758d317a32de0ea85628355adfd788a",
+      "archive_hash": "a26cdeab45097b75b810f36d8269d43c15d713f5aaf3afcdb8084adbf89dad3d",
+      "review_batch": "0714d226-669b-48c4-92d9-5bda15ab5174",
+      "archive_actor": "jiaowu_test",
+      "attachment1_count": 1
+    },
+    {
+      "bound": true,
+      "status": 2,
+      "user_id": 99004,
+      "version": 1,
+      "semester": "2099-2100-1",
+      "signature": "null",
+      "summary_id": 120,
+      "review_hash": "7534c00edea73cb07afbcc6a5e8302c5139d28479eb9f2b6dea1898adbce4c40",
+      "archive_hash": "5d8350fcead383739e805a306d4db9cd6071b84044961b0359c102464124352c",
+      "review_batch": "3fb6e4df-63ec-46c6-9a84-061aadf4f29f",
+      "archive_actor": "jiaowu_test",
+      "attachment1_count": 2
+    }
+  ],
+  "history_before_fix": {
+    "changes": {
+      "cap": 600,
+      "nature": "外聘",
+      "current_name": "T10当前档案改名",
+      "dept": 105,
+      "task_name": "T10当前源课名"
+    },
+    "mismatches": {
+      "historical-att1": 5,
+      "historical-att2": 31,
+      "historical-batch": 222
+    },
+    "attachment1_example": [
+      [
+        "filename",
+        "attachment;filename=表一_酬金专任教授(PAY_T99001)_2099-2100-1.xlsx",
+        "attachment;filename=表一_T10当前档案改名(PAY_T99001)_2099-2100-1.xlsx"
+      ],
+      [
+        "工作量统计",
+        "A1",
+        "潍坊理工学院2099-2100学年第1学期信息工程学院教师教育教学工作量统计表（表一）",
+        "潍坊理工学院2099-2100学年第1学期经济管理学院教师教育教学工作量统计表（表一）"
+      ],
+      [
+        "工作量统计",
+        "A5",
+        "信息工程学院",
+        "经济管理学院"
+      ],
+      [
+        "工作量统计",
+        "B5",
+        "酬金专任教授",
+        "T10当前档案改名"
+      ],
+      [
+        "工作量统计",
+        "C5",
+        "T10理论",
+        "T10当前源课名"
+      ]
+    ],
+    "failure_stage": [
+      "UNKNOWN",
+      "UNKNOWN",
+      "UNKNOWN"
+    ]
+  },
+  "history_after_fix": [
+    {
+      "check": "historical report drift",
+      "changed": {
+        "cap": 600,
+        "nature": "外聘",
+        "current_name": "T10当前档案改名",
+        "dept": 105,
+        "task_name": "T10当前源课名"
+      },
+      "diffs": {
+        "historical-att1": [],
+        "historical-att2": [],
+        "historical-batch": [],
+        "historical-zip": []
+      }
+    }
+  ],
+  "checked_excel_cells": {
+    "attachment1_main": {
+      "check": "attachment 1 cells",
+      "user_id": 99001,
+      "cells": {
+        "C5": "T10理论",
+        "D5": "本科",
+        "E5": 200.0,
+        "F5": 1.1,
+        "G5": 1.1,
+        "H5": 1.0,
+        "I5": 1.0,
+        "J5": 1.0,
+        "K5": 1.2,
+        "L5": 290.4,
+        "C6": "T10实践",
+        "D6": "本科",
+        "M6": 40.0,
+        "N6": 0.9,
+        "O6": 0.9,
+        "P6": 32.4,
+        "C7": "T10实训",
+        "D7": "本科",
+        "Q7": 2.5,
+        "R7": 4.0,
+        "S7": 0.9,
+        "T7": 9.0,
+        "C8": "T10课程设计",
+        "D8": "本科",
+        "U8": 2.0,
+        "V8": 65.0,
+        "W8": 52.0,
+        "C9": "T10论文理工",
+        "D9": "本科",
+        "Y9": 27.0,
+        "C10": "T10论文文史",
+        "D10": "本科",
+        "X10": 12.0,
+        "C11": "T10集中实习",
+        "D11": "本科",
+        "Z11": 3.0,
+        "AA11": 25.0,
+        "AB11": 24.0,
+        "AI5": "G11 管理服务累计 210.75 已按 180/学期封顶（第十六条注）",
+        "AC5": 446.8,
+        "AD5": 12.25,
+        "AE5": 3.65,
+        "AG5": 462.7,
+        "AH5": 180.0,
+        "AJ5": 642.7,
+        "AK5": 180.0,
+        "AL5": 462.7
+      }
+    },
+    "attachment2_rows": [
+      {
+        "check": "attachment 2 cells",
+        "user_id": 99001,
+        "row": 2,
+        "values": {
+          "A": "PAY_T99001",
+          "B": "酬金专任教授",
+          "C": "信息工程学院",
+          "D": "2099-2100-1",
+          "E": "教授",
+          "F": "专任",
+          "G": 642.7,
+          "H": 180.0,
+          "I": 462.7,
+          "J": "是",
+          "K": 360.0,
+          "L": 70.0,
+          "M": 25200.0,
+          "N": 1200.6,
+          "O": 26401.0,
+          "P": "已完结",
+          "Q": "总工作量已触 200% 上限 540，绩效按封顶值计发；明确专任；旧档案可能由历史默认产生，无法证明人工确认；隔离验收记录：该学期尚未获得正式启用批准"
+        }
+      },
+      {
+        "check": "attachment 2 cells",
+        "user_id": 99002,
+        "row": 3,
+        "values": {
+          "A": "PAY_T99002",
+          "B": "酬金专任讲师",
+          "C": "信息工程学院",
+          "D": "2099-2100-1",
+          "E": "讲师",
+          "F": "专任",
+          "G": 150.0,
+          "H": 180.0,
+          "I": 0.0,
+          "J": "否",
+          "K": 0.0,
+          "L": 50.0,
+          "M": 0.0,
+          "N": 30.0,
+          "O": 30.0,
+          "P": "已完结",
+          "Q": "明确专任；旧档案可能由历史默认产生，无法证明人工确认；隔离验收记录：该学期尚未获得正式启用批准"
+        }
+      },
+      {
+        "check": "attachment 2 cells",
+        "user_id": 99004,
+        "row": 4,
+        "values": {
+          "A": "PAY_T99004",
+          "B": "酬金封顶教授",
+          "C": "信息工程学院",
+          "D": "2099-2100-1",
+          "E": "教授",
+          "F": "专任",
+          "G": 540.0,
+          "H": 180.0,
+          "I": 360.0,
+          "J": "否",
+          "K": 360.0,
+          "L": 70.0,
+          "M": 25200.0,
+          "N": 0.0,
+          "O": 25200.0,
+          "P": "已完结",
+          "Q": "明确专任；旧档案可能由历史默认产生，无法证明人工确认；隔离验收记录：该学期尚未获得正式启用批准"
+        }
+      }
+    ],
+    "partial_zip": [
+      {
+        "check": "batch partial zip",
+        "filenames": [
+          "表一_酬金封顶教授_2099-2100-1.xlsx",
+          "表一_酬金专任教授_2099-2100-1.xlsx",
+          "失败清单.xlsx"
+        ],
+        "failures": [
+          99999
+        ]
+      }
+    ],
+    "artifact_hashes": {
+      "teaching-template.xlsx": "d40f96777931db6fb21e684c584176b3755d3910a7c7e0d1332da4e52fbf75f9",
+      "position-template.xlsx": "7d8f5ac28d2a5201eec20a9c9dd5ba2d59b69782590307b4ece4c07337239ebb",
+      "att1-99001.xlsx": "deb4145f933222164794735656205d58bfb74445c118c267efeda47876a1dfd4",
+      "att1-99002.xlsx": "dcb8094ddd463d73447f1be730ce924f725f686beb1517d1cbb3baac5e0c12e9",
+      "att1-99004.xlsx": "439356f0caa87dfbc996c3f666cc5731506a36f93f089c1c47568741295cb2d8",
+      "att2.xlsx": "737db4cd64ec9635b7477905e7e4ccdc7fb3c93db33688d77ad33ba007c18da6",
+      "att1-cross-user-teacher.xlsx": "deb4145f933222164794735656205d58bfb74445c118c267efeda47876a1dfd4",
+      "att1-cross-semester.xlsx": "e22db168bfa08e432f0c7b1cf21876d9c23942196c383d84e7e8121e2dcb966d",
+      "att1-batch-one.xlsx": "460614cece5474ed721bd6fabdecc772331b0e8f60ad19fe879b18b7d09781ae",
+      "att1-batch.xlsx": "398b5305e77a5c4641fa88e13b4a32a255ee03d5ef9621fc4195d5b033b05da0",
+      "att1-batch-partial.xlsx": "063a8129fc05da7442cf9cd71d3dfec84a2dda1438d3fa782829b2b639766d3d",
+      "att1-batch-partial.zip": "41480e4306b442cdffbca1db1de4284a9e2403b46ffcf9a4229c158d8f2a5bf8",
+      "teaching-retry-template.xlsx": "931f4578733e9b50eb45f1f9a068488905d1b577cddf1bb1e13200800382d106",
+      "historical-att1-before.xlsx": "e7bd70cddd4d62f3b257b0d5f0c9a9051ea66aa9a5334ad4d50a8508ca7971fb",
+      "historical-att2-before.xlsx": "6385425d7b51c16fbd3174f46b9433a76ba82219a87bd33109801e5c7a2b057e",
+      "historical-batch-before.xlsx": "4807d07d2c891e81bee457f71734552fccf2f6ae22ae84afa1cdd2eed4740812",
+      "historical-zip-before.zip": "4376ec17e4f066374ec6c155937f0ab745d5abc8b5e7fd44e5d83c50abc54006",
+      "historical-att1-after.xlsx": "30c5584882249a198a042199f2b20b55bb83962fdcf714b36b438c84d9342e20",
+      "historical-att2-after.xlsx": "ac299a3e7c0400334b4fb468987c93fc45752b54ca3aab0414e18c56791ed512",
+      "historical-batch-after.xlsx": "4975c9db7591c7647fb75fa5801e8a627af6beeab1004c36ce5eccff8880bd0b",
+      "historical-zip-after.zip": "fd8a9b9a2b5b749207a6ea6a1cd153f2031ea3f7959ea012951ef6a3fb6b7086",
+      "paging-template.xlsx": "aa88cff5d19ed3df2351a3e0353d13986437c18ac134e0bacd19d788f4dfbc9d"
+    }
+  },
+  "browser": {
+    "registry_review_ui_receipt": "成功处理1条审核记录",
+    "registry_pay_ui_amounts": [
+      25200,
+      1200.6,
+      26401
+    ],
+    "batch_pages_cells": [
+      {
+        "B5": "T10分页教师99019",
+        "L5": 12.0,
+        "AJ5": 12.0
+      },
+      {
+        "B5": "酬金专任教授",
+        "L5": 24.0,
+        "AJ5": 24.0
+      }
+    ],
+    "cross_semester_selection_reset": true,
+    "teacher_visible_rows": 1,
+    "teacher_view": {
+      "workload": 642.7,
+      "performancePay": 25200,
+      "data_version": 3,
+      "review_version": 3,
+      "batch": "6c9e400f-27c7-4458-afac-c7fdc442e4ce"
+    },
+    "teacher_download_cells": {
+      "B5": "酬金专任教授",
+      "AI5": "G11 管理服务累计 210.75 已按 180/学期封顶（第十六条注）",
+      "AJ5": 642.7,
+      "AJ12": 642.7,
+      "AM5": "PAY_T99001"
+    },
+    "evidence_hashes": {
+      "browser-audit.png": "06b7bdfa5a636896dc2f875a1023f9f266d76061d39aa8ec548ad9827cb7c0b7",
+      "browser-summary.png": "11ed280a7393549cf1d6322d87dde9a7011e52353afdede5452c39eac508ff69",
+      "browser-pay.png": "2b99e47813e0e444dbe07b82792eaefaf9cc3e5aecee1e04d6b933db3cbdfeb8",
+      "browser-pagination.png": "59bbb0da244d38752edc72b6237f7ab4846a7a9f7c5809efb3b79b60c608bf36",
+      "browser-teacher.png": "3c8b1911d40d23449a615c9646b3150e4e15dbdc0bc2cc1a240251980eddb011",
+      "browser-teacher-audit.png": "f10e95304d3082d942727e18f9af5f244ede5be92b59e84707fd1a7c9bfe3b2a",
+      "browser-pages.xlsx": "7b517e05ed0ec61a2f56bd3785da5a60708274b56ff964bf1244c1d79ba08b35",
+      "browser-teacher-att1.xlsx": "bf141251b2e6cc194f4d34ca134e0e0f4caef73d4a815b3a35b0eea9d7e08c5b"
+    }
+  },
+  "tests": {
+    "backend_ordinary": 789,
+    "backend_mysql_focused": 41,
+    "migration_checker_python": 11,
+    "frontend_behavior": 24,
+    "frontend_tooling": 5,
+    "frontend_build": "PASSED",
+    "new_lint_violations": 0
+  }
+}
