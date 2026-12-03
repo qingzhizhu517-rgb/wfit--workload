@@ -28,7 +28,6 @@ import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -39,6 +38,7 @@ import com.workload.system.domain.dto.Attachment1BatchRequest.Format;
 import com.workload.system.domain.dto.Attachment1RowDTO;
 import com.workload.system.domain.dto.Attachment1TeacherDTO;
 import com.workload.system.mapper.BizExportMapper;
+import com.workload.system.service.FinalReportSnapshotService;
 import com.workload.system.service.ISysUserService;
 
 /**
@@ -62,12 +62,13 @@ class Attachment1ExportServiceImplTest
     @Mock
     private ISysUserService sysUserService;
 
-    @InjectMocks
     private Attachment1ExportServiceImpl service;
 
     @BeforeEach
     void setThresholds()
     {
+        service = new Attachment1ExportServiceImpl(mapper, sysUserService,
+                new FinalReportSnapshotService(mapper, null));
         ReflectionTestUtils.setField(service, "workbookMaxTeachers", 20);
         ReflectionTestUtils.setField(service, "zipMaxTeachers", 100);
         ReflectionTestUtils.setField(service, "maxRowsPerTeacher", 5000);

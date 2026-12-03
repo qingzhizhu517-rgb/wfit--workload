@@ -1,4 +1,4 @@
-# 数据库迁移清单（更新2026-11-06）
+# 数据库迁移清单（更新 2026-12-03）
 
 编号不是执行记录。部署前按结构、索引和权限确认状态，不能以“已到28”推断兼容。现已在MySQL9.0.1与8.4.11完成隔离结构/恢复与应用启动验证；不代表其它8.0小版本或正式上线已验收。
 
@@ -16,6 +16,7 @@
 | 34_settlement_snapshot.sql | summary、pay_record及33来源结构 | 只追加结算快照表及唯一summary/version；两个可空pointer；不回填历史 |
 | 35_workload_review_contract.sql | through34、biz_audit_log、业务菜单及角色 | batch/item_review/线下补差三表；summary版本0及可空批次/日期；audit_log仅三nullable列；六项隐藏F权限最小授予；不回填历史 |
 | 36_import_ui_permissions.sql | through35、2001/2003菜单及角色 | 岗位减免导入和只读花名册预检两项隐藏权限，授予管理与教务；保留旧直接导入权限 |
+| 37_final_report_snapshot.sql | through36 | 终审同事务只追加附件 1／2 的报表数据，按汇总编号及教师学期唯一。归档读取校验批次、数据版本与内容摘要。存量完结记录不补造归档。 |
 
 2026-10-30，33在13306验证副本与QA克隆分别执行两轮通过，两业务表全部原列/行数哈希不变；新列类型/可空及只读检查器通过，见`docs/验收/33迁移演练证据.json`。B已完成来源链隔离验收，见`docs/验收/T05因子与其他酬金来源.md`。
 
@@ -102,6 +103,7 @@ python3 rear/scripts/check-migrations.py --mysql /usr/local/mysql/bin/mysql
 | `34_settlement_snapshot.sql` | `1ce51db2a0684d288d072480817b98af826d50e0d4aa1bd6bd241672d814c6f4` |
 | `35_workload_review_contract.sql` | `58230eb606e901e7540cadf0810b91518f0f7384b6b07e339cca5421658e93ce` |
 | `36_import_ui_permissions.sql` | `52ce20ad0e736c6ee638d8a2fa4758d178724882540de4cb9d874ad559043741` |
+| `37_final_report_snapshot.sql` | `a445dde06acf3e31cb698a874b8e9b142b52719b26439d9268b8532accb74313` |
 | `quartz.sql` | `68ddc1c2dcd003e5a5470d88f23bfe8daee54d2b6ae77c720e5b82f8dd57ef0a` |
 | `ry_20260321.sql` | `c9fbf093800da257534a3329a82d77ab2d5987d9987639c92a43026a33ff7f69` |
 
@@ -118,3 +120,5 @@ python3 rear/scripts/check-migrations.py --mysql /usr/local/mysql/bin/mysql
 审核证据JSON格式、生命周期/CAS、补差永久只追加、终审门禁和教师本人范围由T07落实；35不是这些业务约束已经上线的证明。2026-11-06在MySQL9.0.1的两个13306克隆各执行两轮35通过，全部原biz原列行数/hash不变、三个新表空、checker通过；另每库14项共28项事务回滚约束/唯一键用例通过，见`docs/验收/35迁移演练证据.json`。MySQL8与整套空库初始化尚未验证。回退保留新增结构/证据，不DROP。
 
 36只新增两个隐藏菜单权限和对应角色关联。安装后重新登录获取权限。执行前核对菜单编号20017、20036无其他用途，旧库按迁移顺序执行，不重放菜单种子。
+
+37 在 36 后执行，空库也追加该脚本。T10 在 MySQL 9.0.1 的恢复副本连续执行两轮，形成 59 表，初始归档表为空。回退代码时保留新增表和证据。

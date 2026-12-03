@@ -26,6 +26,9 @@ public class PaySummaryExportDTO
     @ExcelIgnore private Long summaryId;
     public Long getSummaryId(){return summaryId;}
     public void setSummaryId(Long id){summaryId=id;}
+    @ExcelIgnore private Long deptId;
+    public Long getDeptId() { return deptId; }
+    public void setDeptId(Long deptId) { this.deptId = deptId; }
     @ExcelProperty("工号")
     @ColumnWidth(14)
     private String userCode;

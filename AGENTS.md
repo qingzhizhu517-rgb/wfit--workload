@@ -54,7 +54,7 @@ front/RuoYi-Vue3/               # Vue 3.5 + Vite 6 + Element Plus
 
 ## SQL Execution Order
 
-The list below is historical base initialization only. Current authoritative inventory: `rear/sql/MIGRATIONS.md`. Latest code also requires 23/24/25/26/27/28/30/31. Local old 28 snapshot and 29 permission scripts were renamed to 30/31 without changing content. Never replay destructive fresh scripts on an existing database.
+The list below is historical base initialization only. Current authoritative inventory: `rear/sql/MIGRATIONS.md`. Latest code requires the migration inventory through 37. Local old 28 snapshot and 29 permission scripts were renamed to 30/31 without changing content. Never replay destructive fresh scripts on an existing database.
 
 Fresh database (DB: `wflg_workload`) — execute in order:
 

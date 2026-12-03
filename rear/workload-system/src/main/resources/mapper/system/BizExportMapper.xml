@@ -59,6 +59,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             u.user_name          as userCode,
             u.nick_name          as userName,
             d.dept_name          as deptName,
+            d.dept_id            as deptId,
             s.semester           as semester,
             s.title              as title,
             s.id                 as summaryId,
@@ -256,6 +257,27 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
               #{userId}
           </foreach>
         order by s.user_id
+    </select>
+
+    <insert id="insertFinalReport">
+        INSERT INTO biz_workload_report_snapshot
+            (summary_id, user_id, semester, review_batch_no, data_version, payload_json, payload_hash, created_by)
+        VALUES (#{summaryId}, #{userId}, #{semester}, #{reviewBatchNo}, #{dataVersion}, #{payloadJson}, #{payloadHash}, #{createdBy})
+    </insert>
+
+    <select id="selectFinalReports" resultType="com.workload.system.service.FinalReportSnapshotService$Snapshot">
+        SELECT s.id AS summaryId, s.user_id AS userId, s.semester, s.review_batch_no AS reviewBatchNo,
+               s.data_version AS dataVersion, r.payload_json AS payloadJson,
+               CASE WHEN r.user_id = s.user_id AND r.semester = s.semester
+                         AND r.review_batch_no = s.review_batch_no AND r.data_version = s.data_version
+                    THEN r.payload_hash END AS payloadHash, r.created_by AS createdBy
+        FROM biz_workload_report_snapshot r
+          JOIN biz_workload_summary s ON s.id = r.summary_id
+        WHERE s.status = 2 AND s.semester = #{semester}
+        <if test="userIds != null">
+            AND s.user_id IN
+            <foreach collection="userIds" item="userId" open="(" separator="," close=")">#{userId}</foreach>
+        </if>
     </select>
 
 </mapper>

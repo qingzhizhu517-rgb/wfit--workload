@@ -20,6 +20,12 @@ class BizAuditCoverageTest {
                 boolean covered=false;
                 while(matcher.find()) {
                     String id=matcher.group(2);if(id.equals("lockPeriod")) continue;
+                    if (name.equals("BizExportMapper") && id.equals("insertFinalReport")) {
+                        assertEquals("insert", matcher.group(1));
+                        assertTrue(matcher.group(3).contains("created_by"));
+                        assertTrue(matcher.group(3).contains("#{createdBy}"));
+                        continue; // 终审批次的只追加归档，操作者由 AuditFields 提供。
+                    }
                     covered=true;writes.add("com.workload.system.mapper."+name+"."+id);
                     if(matcher.group(1).equals("insert")) {
                         for(String column:List.of("create_by","create_time","update_by","update_time")) assertTrue(matcher.group(3).contains(column),name+"."+id+" "+column);

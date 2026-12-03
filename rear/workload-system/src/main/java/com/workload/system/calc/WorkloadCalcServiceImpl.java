@@ -322,52 +322,46 @@ public class WorkloadCalcServiceImpl implements WorkloadCalcService
 
         CalculationRunResult result = new CalculationRunResult(userId, semester, includeG11);
 
-        // 阶段 1：Guard（冻结锁）+ 一致性校验。任一失败抛错，整体事务回滚，零写入。
-        // 失败阶段标识写入 ServiceException.detailMessage，供 runBatch 归因（ServiceException 为 final，不能子类化）。
+        String stage = CalculationRunResult.STAGE_VALIDATE;
         try
         {
             writeGuard.lockDraftOrAbsent(userId, semester);
             validateConsistency(userId, semester);
-            result.addStage(CalculationRunResult.STAGE_VALIDATE, true, 0, "校验通过");
+            result.addStage(stage, true, 0, "校验通过");
+
+            stage = CalculationRunResult.STAGE_GENERATE_G11;
+            if (includeG11)
+            {
+                int generated = managementItemGenerator.generate(userId, semester);
+                result.setGeneratedG11Count(generated);
+                result.addStage(stage, true, generated, "已同步岗位减免");
+            }
+            else
+            {
+                result.addStage(stage, true, 0, "未勾选同步 G11，已跳过");
+            }
+
+            // 同步 G11 已重算该类明细，避免再次生成快照和版本。
+            stage = CalculationRunResult.STAGE_RECALC_ITEMS;
+            int itemCount = includeG11 ? recalcNonG11Items(userId, semester) : recalcItems(userId, semester);
+            result.setRecalcItemCount(itemCount);
+            result.addStage(stage, true, itemCount, "已重算明细");
+
+            stage = CalculationRunResult.STAGE_RECALC_SUMMARY;
+            result.setSummary(summaryCalcService.recalcSummary(userId, semester, true));
+            result.addStage(stage, true, 1, "已重算汇总");
+
+            stage = CalculationRunResult.STAGE_RECALC_PAY;
+            result.setPayRecord(payCalcService.currentPay(userId, semester));
+            result.addStage(stage, true, 1, "已重算酬金");
+
+            result.setUnconfirmedCount(summaryCalcService.countUnconfirmed(userId, semester));
+            return result;
         }
         catch (ServiceException e)
         {
-            throw stageFailure(CalculationRunResult.STAGE_VALIDATE, e);
+            throw stageFailure(stage, e);
         }
-
-        // 阶段 2：同步教务岗位减免到 G11（includeG11=false 时占位跳过，绝不调用生成器）
-        if (includeG11)
-        {
-            int g11 = managementItemGenerator.generate(userId, semester);
-            result.setGeneratedG11Count(g11);
-            result.addStage(CalculationRunResult.STAGE_GENERATE_G11, true, g11, "已同步岗位减免");
-        }
-        else
-        {
-            result.addStage(CalculationRunResult.STAGE_GENERATE_G11, true, 0, "未勾选同步 G11，已跳过");
-        }
-
-        // 阶段 3：重算明细。includeG11=true 时 G11 已在阶段 2 由生成器重算过，此处跳过
-        // 避免同一 G11 被重算两次（重复快照 + 版本虚增）；includeG11=false 时未同步 G11，
-        // 仍需算上存量 G11 以保持与 recalcAll 一致。
-        int itemCount = includeG11
-                ? recalcNonG11Items(userId, semester)
-                : recalcItems(userId, semester);
-        result.setRecalcItemCount(itemCount);
-        result.addStage(CalculationRunResult.STAGE_RECALC_ITEMS, true, itemCount, "已重算明细");
-
-        // 阶段 4：重算汇总（落库）
-        BizWorkloadSummary summary = summaryCalcService.recalcSummary(userId, semester, true);
-        result.setSummary(summary);
-        result.addStage(CalculationRunResult.STAGE_RECALC_SUMMARY, true, 1, "已重算汇总");
-
-        // 阶段 5：重算酬金（落库）
-        BizPayRecord payRecord = payCalcService.currentPay(userId, semester);
-        result.setPayRecord(payRecord);
-        result.addStage(CalculationRunResult.STAGE_RECALC_PAY, true, 1, "已重算酬金");
-
-        result.setUnconfirmedCount(summaryCalcService.countUnconfirmed(userId, semester));
-        return result;
     }
 
     @Override

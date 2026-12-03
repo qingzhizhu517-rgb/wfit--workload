@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Map;
 import java.util.List;
 import java.util.Objects;
 
@@ -27,8 +29,8 @@ import com.workload.common.utils.StringUtils;
 import com.workload.system.domain.dto.Attachment1BatchRequest;
 import com.workload.system.domain.dto.PaySummaryExportDTO;
 import com.workload.system.domain.dto.PersonalWorkloadDetailExportDTO;
-import com.workload.system.calc.rule.RuleParamService;
 import com.workload.system.mapper.BizExportMapper;
+import com.workload.system.service.FinalReportSnapshotService;
 import com.workload.system.service.IAttachment1ExportService;
 import com.workload.system.service.ISysUserService;
 
@@ -52,10 +54,7 @@ public class BizExportController extends BaseController
     private ISysUserService sysUserService;
 
     @Autowired
-    private RuleParamService ruleParamService;
-
-    @Autowired
-    private com.workload.system.calc.SemesterCalendar semesterCalendar = new com.workload.system.calc.SemesterCalendar();
+    private FinalReportSnapshotService finalReports;
 
     @Autowired
     private IAttachment1ExportService attachment1ExportService;
@@ -179,69 +178,44 @@ public class BizExportController extends BaseController
         {
             throw new ServiceException("semester 不能为空");
         }
-        // 教师角色强制只导出本人数据；管理角色下返回 null，即全学期
-        List<PaySummaryExportDTO> exportData =
-                exportMapper.selectPaySummaryExport(semester, DataScopeUtil.resolveUserId(null));
-        if (exportData.isEmpty())
+        Long userId = DataScopeUtil.resolveUserId(null);
+        List<PaySummaryExportDTO> current = exportMapper.selectPaySummaryExport(semester, userId);
+        if (current.isEmpty())
         {
             response.setContentType("text/plain;charset=UTF-8");
             response.getWriter().write("未找到该学期的汇总数据");
             return;
         }
-        // 封顶线取学期结束日有效规则值，勿在 SQL 里写死 540：政策调整只改 biz_workload_rule
-        for (PaySummaryExportDTO dto : exportData)
+        Map<Long, FinalReportSnapshotService.Snapshot> saved = finalReports
+                .find(semester, userId == null ? null : List.of(userId)).values().stream()
+                .collect(java.util.stream.Collectors.toMap(FinalReportSnapshotService.Snapshot::summaryId, row -> row));
+        List<PaySummaryExportDTO> exportData = new ArrayList<>(current.size());
+        for (PaySummaryExportDTO dto : current)
         {
-            var summary = summaries.selectBizWorkloadSummaryById(dto.getSummaryId());
-            dto.setTeacherNature(summary == null ? null : summary.getTeacherNature());
-            BigDecimal cap200=summary == null ? null : summary.getWorkloadCap();
-            fillPayExplain(dto, cap200);
-            if(summary!=null && summary.getEligibilityReason()!=null) dto.setRemark(dto.getRemark()+"；"+summary.getEligibilityReason());
-            if(summary!=null && "STALE".equals(summary.getSettlementEvidenceStatus())){
-                dto.setRemark(dto.getRemark()+"；需重新结算：本表金额为已保存旧版"
-                        +(StringUtils.isNotEmpty(summary.getSettlementMissingReason())?"；"+summary.getSettlementMissingReason():""));
+            var snapshot = saved.get(dto.getSummaryId());
+            if (snapshot != null)
+            {
+                exportData.add(finalReports.read(snapshot).pay());
             }
-            if(summary!=null && "ISOLATED_VERIFICATION_ONLY".equals(summary.getSettlementMode())) dto.setRemark(dto.getRemark()+"；隔离验收记录：该学期尚未获得正式启用批准");
+            else
+            {
+                var summary = summaries.selectBizWorkloadSummaryById(dto.getSummaryId());
+                FinalReportSnapshotService.explainPay(dto, summary, "已完结".equals(dto.getStatusLabel()));
+                exportData.add(dto);
+            }
+        }
+        if (!saved.isEmpty())
+        {
+            // Restore the archived department and account ordering after replacing live DTO rows.
+            exportData.sort(Comparator.comparing(PaySummaryExportDTO::getDeptId,
+                            Comparator.nullsFirst(Comparator.naturalOrder()))
+                    .thenComparing(PaySummaryExportDTO::getUserCode,
+                            Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER))
+                    .thenComparing(PaySummaryExportDTO::getSummaryId));
         }
 
         writeExcel(response, "绩效酬金统计_" + semester + ".xlsx",
                 "绩效酬金统计", PaySummaryExportDTO.class, exportData);
-    }
-
-    /**
-     * 补齐附件2 的三列解释信息：是否触顶、计酬超额工作量、备注。
-     * <p>
-     * 与 {@code SummaryCalcServiceImpl} 的绩效口径严格对齐：
-     * 计酬基数 = min(总工作量, CAP_200PCT) − 额定，下限 0；仅明确「专任」资格计发；历史缺证据时不推断人员性质。
-     * 备注把「为什么是 0」写清楚，免得看表的人拿 超额×单位酬金 去对绩效酬金对不上。
-     */
-    private void fillPayExplain(PaySummaryExportDTO dto, BigDecimal cap200)
-    {
-        boolean capped = dto.getCapped() != null && dto.getCapped() == 1;
-        dto.setCappedLabel(capped ? "是" : "否");
-
-        BigDecimal total = dto.getTotalWorkload();
-        BigDecimal rated = dto.getRatedWorkload();
-        if (total != null && rated != null && cap200 != null)
-        {
-            dto.setPayableExcess(total.min(cap200).subtract(rated).max(BigDecimal.ZERO));
-        }
-
-        List<String> notes = new ArrayList<>();
-        if(cap200 == null) notes.add("历史结算证据缺失，人员性质及具体封顶阈值未知");
-        String nature = dto.getTeacherNature();
-        if (StringUtils.isNotEmpty(nature) && !"专任".equals(nature))
-        {
-            notes.add("人员性质「" + nature + "」不计发绩效酬金");
-        }
-        if (capped && cap200 != null)
-        {
-            notes.add("总工作量已触 200% 上限 " + cap200.stripTrailingZeros().toPlainString() + "，绩效按封顶值计发");
-        }
-        if (dto.getTotalPay() == null)
-        {
-            notes.add("尚未核算酬金，请先执行一键核算");
-        }
-        dto.setRemark(notes.isEmpty() ? "-" : String.join("；", notes));
     }
 
     /**

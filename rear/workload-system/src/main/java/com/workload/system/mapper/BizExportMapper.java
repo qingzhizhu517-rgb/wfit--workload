@@ -8,6 +8,7 @@ import com.workload.system.domain.dto.Attachment1RowDTO;
 import com.workload.system.domain.dto.Attachment1TeacherDTO;
 import com.workload.system.domain.dto.PaySummaryExportDTO;
 import com.workload.system.domain.dto.PersonalWorkloadDetailExportDTO;
+import com.workload.system.service.FinalReportSnapshotService.Snapshot;
 
 /**
  * 报表导出专用查询 Mapper
@@ -20,6 +21,10 @@ import com.workload.system.domain.dto.PersonalWorkloadDetailExportDTO;
  */
 public interface BizExportMapper
 {
+    int insertFinalReport(Snapshot snapshot);
+
+    List<Snapshot> selectFinalReports(@Param("semester") String semester, @Param("userIds") List<Long> userIds);
+
     /**
      * 附件1：某教师某学期工作量明细（含各系数原值与班级，供追溯重复系数）
      *

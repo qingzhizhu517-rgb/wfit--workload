@@ -24,6 +24,7 @@ import com.workload.system.domain.WorkloadSummaryStatus;
 import com.workload.system.mapper.BizAuditLogMapper;
 import com.workload.system.mapper.BizWorkloadSummaryMapper;
 import com.workload.system.service.BizAuditService;
+import com.workload.system.service.FinalReportSnapshotService;
 
 /**
  * 工作量审批领域服务实现
@@ -63,6 +64,7 @@ public class BizAuditServiceImpl implements BizAuditService
     private static final int CODE_STATUS_CONFLICT = HttpStatus.CONFLICT;
 
     @Autowired private com.workload.system.review.ReviewBatchService reviewBatches;
+    @Autowired private FinalReportSnapshotService finalReports;
 
     @Autowired
     private BizWorkloadSummaryMapper bizWorkloadSummaryMapper;
@@ -120,6 +122,7 @@ public class BizAuditServiceImpl implements BizAuditService
         // 教务处审核通过即终态：置已完结(2)，同时写 academic_assistant_sign 与 lock_time
         int rows = bizWorkloadSummaryMapper.approveSummary(id, WorkloadSummaryStatus.PENDING_AUDIT, WorkloadSummaryStatus.FINISHED, username, username);
         assertUpdated(rows, id, WorkloadSummaryStatus.PENDING_AUDIT, WorkloadSummaryStatus.FINISHED);
+        finalReports.capture(summary);
         writeAuditLog(id, ACTION_APPROVE, WorkloadSummaryStatus.PENDING_AUDIT, WorkloadSummaryStatus.FINISHED, null);
     }
 

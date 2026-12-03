@@ -198,6 +198,7 @@ def main():
         'biz_pay_record': 'settlement_snapshot_id',
         'biz_workload_settlement_snapshot': 'id summary_id user_id semester settlement_version format_version payload_json hash created_by created_at',
         'biz_workload_period_lock': 'user_id semester',
+        'biz_workload_report_snapshot': 'summary_id user_id semester review_batch_no data_version payload_json payload_hash created_by created_at',
     }
     for table, names in expected.items():
         for column in names.split():
@@ -232,6 +233,10 @@ def main():
     checks['index:unique_teacher_semester_lock'] = indexes.get(
         ('biz_workload_period_lock', 'PRIMARY')) == ('0', 'user_id,semester')
     checks['index:unique_settlement_version'] = indexes.get(('biz_workload_settlement_snapshot', 'uk_summary_settlement_version')) == ('0', 'summary_id,settlement_version')
+    checks['index:report_summary_primary'] = indexes.get(
+        ('biz_workload_report_snapshot', 'PRIMARY')) == ('0', 'summary_id')
+    checks['index:report_teacher_semester'] = indexes.get(
+        ('biz_workload_report_snapshot', 'uk_report_teacher_semester')) == ('0', 'user_id,semester')
     defaults = query("SELECT table_name,column_name,column_default FROM information_schema.columns "
                      "WHERE table_schema=DATABASE() AND table_name='biz_workload_summary' "
                      "AND column_name='data_version';")
@@ -246,6 +251,9 @@ def main():
     constraints = {(table, name): (enforced, bytes.fromhex(clause_hex).decode('utf-8'))
                    for table, name, enforced, clause_hex in constraint_rows}
     checks.update(check_review_constraints(constraints))
+    version_check = constraints.get(('biz_workload_report_snapshot', 'ck_report_version'), ('', ''))
+    checks['report:positive_version_enforced'] = (
+        version_check[0] == 'YES' and re.sub(r'[\s`()]', '', version_check[1]) == 'data_version>0')
     tables = {table for table, _ in present}
     if {'sys_menu', 'sys_role', 'sys_role_menu'} <= tables:
         menus = query("SELECT menu_id,parent_id,menu_type,status FROM sys_menu "

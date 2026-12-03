@@ -23,6 +23,7 @@ import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
@@ -35,6 +36,7 @@ import com.workload.system.domain.dto.Attachment1BatchRequest;
 import com.workload.system.domain.dto.Attachment1RowDTO;
 import com.workload.system.domain.dto.Attachment1TeacherDTO;
 import com.workload.system.mapper.BizExportMapper;
+import com.workload.system.service.FinalReportSnapshotService;
 import com.workload.system.service.IAttachment1ExportService;
 import com.workload.system.service.ISysUserService;
 
@@ -77,6 +79,7 @@ public class Attachment1ExportServiceImpl implements IAttachment1ExportService
     private final BizExportMapper exportMapper;
 
     private final ISysUserService sysUserService;
+    private final FinalReportSnapshotService finalReports;
 
     /** xlsx 多 Sheet 单工作簿最多容纳的教师数，超出应改用 zip */
     @Value("${wfit.export.attachment1.workbook-max-teachers:20}")
@@ -90,10 +93,13 @@ public class Attachment1ExportServiceImpl implements IAttachment1ExportService
     @Value("${wfit.export.attachment1.max-rows-per-teacher:5000}")
     private int maxRowsPerTeacher;
 
-    public Attachment1ExportServiceImpl(BizExportMapper exportMapper, ISysUserService sysUserService)
+    @Autowired
+    public Attachment1ExportServiceImpl(BizExportMapper exportMapper, ISysUserService sysUserService,
+                                        FinalReportSnapshotService finalReports)
     {
         this.exportMapper = exportMapper;
         this.sysUserService = sysUserService;
+        this.finalReports = finalReports;
     }
 
     /**
@@ -109,8 +115,10 @@ public class Attachment1ExportServiceImpl implements IAttachment1ExportService
      */
     public LinkedHashMap<Long, TeacherExportData> prepareBatch(String semester, List<Long> userIds)
     {
-        List<Attachment1RowDTO> allRows = exportMapper.selectAttachment1RowsBatch(userIds, semester);
-        List<Attachment1TeacherDTO> allTeachers = exportMapper.selectAttachment1TeachersBatch(userIds, semester);
+        Map<Long, FinalReportSnapshotService.Snapshot> snapshots = finalReports.find(semester, userIds);
+        List<Long> liveIds = userIds.stream().filter(id -> !snapshots.containsKey(id)).toList();
+        List<Attachment1RowDTO> allRows = liveIds.isEmpty() ? List.of() : exportMapper.selectAttachment1RowsBatch(liveIds, semester);
+        List<Attachment1TeacherDTO> allTeachers = liveIds.isEmpty() ? List.of() : exportMapper.selectAttachment1TeachersBatch(liveIds, semester);
 
         Map<Long, List<Attachment1RowDTO>> rowsByUser = allRows.stream()
                 .collect(Collectors.groupingBy(Attachment1RowDTO::getUserId));
@@ -120,9 +128,23 @@ public class Attachment1ExportServiceImpl implements IAttachment1ExportService
         LinkedHashMap<Long, TeacherExportData> prepared = new LinkedHashMap<>();
         for (Long userId : userIds)
         {
+            var snapshot = snapshots.get(userId);
+            if (snapshot != null)
+            {
+                try
+                {
+                    var report = finalReports.read(snapshot);
+                    prepared.put(userId, new TeacherExportData(userId, report.teacher(), report.rows(), null));
+                }
+                catch (ServiceException e)
+                {
+                    prepared.put(userId, new TeacherExportData(userId, null, List.of(), e.getMessage()));
+                }
+                continue;
+            }
             prepared.put(userId, new TeacherExportData(userId,
                     teacherByUser.get(userId),
-                    rowsByUser.getOrDefault(userId, List.of())));
+                    rowsByUser.getOrDefault(userId, List.of()), null));
         }
         return prepared;
     }
@@ -130,7 +152,9 @@ public class Attachment1ExportServiceImpl implements IAttachment1ExportService
     @Override
     public void writeSingle(Long userId, String semester, HttpServletResponse response) throws Exception
     {
-        List<Attachment1RowDTO> rows = exportMapper.selectAttachment1Rows(userId, semester);
+        var snapshot = finalReports.find(semester, List.of(userId)).get(userId);
+        var report = snapshot == null ? null : finalReports.read(snapshot);
+        List<Attachment1RowDTO> rows = report == null ? exportMapper.selectAttachment1Rows(userId, semester) : report.rows();
         if (rows.isEmpty())
         {
             // 没有明细即没有可导出的表体；不写空 Excel，避免用户拿到空文件误以为「本学期没工作量」
@@ -138,7 +162,7 @@ public class Attachment1ExportServiceImpl implements IAttachment1ExportService
             response.getWriter().write("未找到该教师该学期的工作量明细");
             return;
         }
-        Attachment1TeacherDTO teacher = exportMapper.selectAttachment1Teacher(userId, semester);
+        Attachment1TeacherDTO teacher = report == null ? exportMapper.selectAttachment1Teacher(userId, semester) : report.teacher();
         if (teacher == null)
         {
             throw new ServiceException("该教师该学期尚未核算汇总，请先核算汇总后再导出表一");
@@ -150,9 +174,11 @@ public class Attachment1ExportServiceImpl implements IAttachment1ExportService
             fillAttachment1(wb.getSheetAt(0), teacher, rows, semester);
 
             response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            String label = report == null ? userLabel(userId)
+                    : report.pay().getUserName() + "(" + report.pay().getUserCode() + ")";
             response.setHeader("Content-Disposition",
                     "attachment;filename=" + URLEncoder.encode(
-                            "表一_" + userLabel(userId) + "_" + semester + ".xlsx", StandardCharsets.UTF_8));
+                            "表一_" + label + "_" + semester + ".xlsx", StandardCharsets.UTF_8));
             wb.write(response.getOutputStream());
         }
     }
@@ -318,6 +344,10 @@ public class Attachment1ExportServiceImpl implements IAttachment1ExportService
      */
     private void assertRenderable(TeacherExportData data)
     {
+        if (data.failure() != null)
+        {
+            throw new ServiceException(data.failure());
+        }
         if (data.rows().isEmpty())
         {
             throw new ServiceException("无工作量明细");
@@ -674,7 +704,8 @@ public class Attachment1ExportServiceImpl implements IAttachment1ExportService
      * @param teacher 教师级信息（无汇总时为 null）
      * @param rows    该教师任务行（无任务时为空列表）
      */
-    public record TeacherExportData(Long userId, Attachment1TeacherDTO teacher, List<Attachment1RowDTO> rows)
+    public record TeacherExportData(Long userId, Attachment1TeacherDTO teacher, List<Attachment1RowDTO> rows,
+                                    String failure)
     {
     }
 }

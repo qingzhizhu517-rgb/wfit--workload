@@ -73,7 +73,8 @@ class BizExportControllerTest
     void wire()
     {
         // 真实服务（spy）：GET 渲染走真实 writeSingle，批量端点仍可 verify 委托
-        attachment1ExportService = spy(new Attachment1ExportServiceImpl(exportMapper, sysUserService));
+        var finalReports = new com.workload.system.service.FinalReportSnapshotService(exportMapper, null);
+        attachment1ExportService = spy(new Attachment1ExportServiceImpl(exportMapper, sysUserService, finalReports));
         ReflectionTestUtils.setField(attachment1ExportService, "workbookMaxTeachers", 20);
         ReflectionTestUtils.setField(attachment1ExportService, "zipMaxTeachers", 100);
         ReflectionTestUtils.setField(attachment1ExportService, "maxRowsPerTeacher", 5000);
@@ -81,7 +82,7 @@ class BizExportControllerTest
         controller = new BizExportController();
         ReflectionTestUtils.setField(controller, "exportMapper", exportMapper);
         ReflectionTestUtils.setField(controller, "sysUserService", sysUserService);
-        ReflectionTestUtils.setField(controller, "ruleParamService", ruleParamService);
+        ReflectionTestUtils.setField(controller, "finalReports", finalReports);
         ReflectionTestUtils.setField(controller, "attachment1ExportService", attachment1ExportService);
     }
 

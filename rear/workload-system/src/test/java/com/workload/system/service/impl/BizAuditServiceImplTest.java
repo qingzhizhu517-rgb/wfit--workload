@@ -20,6 +20,7 @@ import com.workload.system.mapper.BizWorkloadSummaryMapper;
 @ExtendWith(MockitoExtension.class)
 class BizAuditServiceImplTest
 {
+    @org.mockito.Mock private com.workload.system.service.FinalReportSnapshotService finalReports;
     @org.mockito.Mock private com.workload.system.calc.WorkloadWriteGuard writeGuard;
 
     @Mock private com.workload.system.review.ReviewBatchService reviewBatches;
@@ -85,7 +86,12 @@ class BizAuditServiceImplTest
             if (status == 0) service.submit(7L); else service.approve(7L);
         }
         if (status == 0) {verify(reviewBatches).create(summary);verify(summaryMapper).updateStatusIf(7L, 0, 1, "qa");}
-        else {verify(reviewBatches).assertCurrent(summary,true);verify(summaryMapper).approveSummary(7L, 1, 2, "qa", "qa");}
+        else {
+            var order = org.mockito.Mockito.inOrder(reviewBatches, summaryMapper, finalReports, auditLogMapper);
+            order.verify(reviewBatches).assertCurrent(summary, true);
+            order.verify(summaryMapper).approveSummary(7L, 1, 2, "qa", "qa");
+            order.verify(finalReports).capture(summary);
+        }
     }
 
     @org.junit.jupiter.params.ParameterizedTest
